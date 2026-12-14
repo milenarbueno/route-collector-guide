@@ -15,12 +15,11 @@
   <body>
     <a class="pular" href="#conteudo" data-t="nav.pular">Pular para o conteúdo</a>
     <header class="cabecalho">
-      <a class="marca" href="./">BGPLens</a>
+      <a class="marca" href="./">BGP<span class="lens">Lens</span></a>
       <nav id="nav" data-t-aria="nav.principal" aria-label="Navegação principal">
-        <a href="./" data-t="nav.index">Assistente</a>
-        <a href="./coletor.html" data-t="nav.coletor">Coletor</a>
-        <a href="./comparar.html" data-t="nav.comparar">Comparar</a>
+        <a href="./assistente.html" data-t="nav.assistente">Assistente</a>
         <a href="./explorar.html" data-t="nav.explorar">Explorar</a>
+        <a href="./comparar.html" data-t="nav.comparar">Comparar</a>
         <a href="./projetos.html" data-t="nav.projetos">Projetos</a>
         <a href="./metodologia.html" data-t="nav.metodologia" aria-current="page">Metodologia</a>
       </nav>
@@ -36,6 +35,44 @@
       <h1 data-t="pagina.metodologia.titulo">Metodologia</h1>
       <p data-t="pagina.em_construcao">Página em construção.</p>
     </main>
+    <footer class="rodape">
+      <div class="rodape-grade">
+        <div class="rodape-marca">
+          <a class="marca" href="./">BGP<span class="lens">Lens</span></a>
+          <p data-t="rodape.sobre">Ferramenta para escolher coletores de rotas BGP. Compara RIPE RIS, RouteViews e PCH em IPv4 e IPv6.</p>
+          <p class="rodape-data"><span data-t="rodape.dados">Dados de</span> <span id="rodape-data">–</span></p>
+        </div>
+        <nav aria-labelledby="rodape-nav">
+          <h2 data-t="rodape.navegacao" id="rodape-nav">Navegação</h2>
+          <ul>
+            <li><a href="./assistente.html" data-t="nav.assistente">Assistente</a></li>
+            <li><a href="./explorar.html" data-t="nav.explorar">Explorar</a></li>
+            <li><a href="./comparar.html" data-t="nav.comparar">Comparar</a></li>
+            <li><a href="./projetos.html" data-t="nav.projetos">Projetos</a></li>
+            <li><a href="./metodologia.html" data-t="nav.metodologia">Metodologia</a></li>
+          </ul>
+        </nav>
+        <div>
+          <h2 data-t="rodape.fontes_dados">Fontes dos dados</h2>
+          <ul>
+            <li><a href="https://www.ripe.net/ris" rel="noopener">RIPE NCC RIS</a></li>
+            <li><a href="https://www.routeviews.org/" rel="noopener" data-t="rodape.rv">RouteViews, Universidade de Oregon</a><br /><a class="doi" href="https://doi.org/10.7264/1y7v-2d90" rel="noopener">DOI 10.7264/1y7v-2d90</a></li>
+            <li><a href="https://www.pch.net/resources/BGP_Routing_Data" rel="noopener">Packet Clearing House</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2 data-t="rodape.projeto">Projeto</h2>
+          <ul>
+            <li><a href="https://github.com/milenarbueno/route-collector-guide" rel="noopener" data-t="rodape.repositorio">Código no GitHub</a></li>
+            <li><a href="https://github.com/milenarbueno/route-collector-guide/blob/main/LICENSE" rel="noopener" data-t="rodape.licenca">Licença MIT</a></li>
+            <li><a href="./metodologia.html" data-t="nav.metodologia">Metodologia</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="rodape-base">
+        <span>© 2026 BGPLens</span>
+      </div>
+    </footer>
     <script type="module" src="./src/paginas/metodologia.js"></script>
   </body>
 </html>

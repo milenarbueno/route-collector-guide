@@ -13,6 +13,7 @@
   "dependencies": {
     "@carbon/web-components": "2.69.0",
     "@fontsource/ibm-plex-sans": "5.3.1",
+    "@fontsource/ibm-plex-sans-condensed": "5.3.1",
     "@fontsource/jetbrains-mono": "5.3.1",
     "@observablehq/plot": "0.6.19",
     "maplibre-gl": "6.22.0"

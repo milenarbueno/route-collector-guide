@@ -14,3 +14,16 @@ def test_nenhum_texto_vazio():
     for nome in ("pt.json", "en.json"):
         textos = json.loads((TEXTOS / nome).read_text())
         assert all(v.strip() for v in textos.values()), nome
+
+
+def test_toda_chave_usada_existe():
+    import re
+
+    site = TEXTOS.parent
+    pt = json.loads((TEXTOS / "pt.json").read_text())
+    usadas = set()
+    for f in list(site.glob("*.html")):
+        usadas |= set(re.findall(r'data-t(?:-aria)?="([^"]+)"', f.read_text()))
+    for f in (site / "src").rglob("*.js"):
+        usadas |= set(re.findall(r"\bt\('([^'`$]+)'\)", f.read_text()))
+    assert sorted(k for k in usadas if k not in pt) == []

@@ -1,4 +1,5 @@
 import en from '../textos/en.json';
+import { carregarBase } from './dados.js';
 import pt from '../textos/pt.json';
 
 const TEXTOS = { pt, en };
@@ -32,7 +33,7 @@ export function traduzir() {
   document.querySelectorAll('.idioma button').forEach((b) => {
     b.setAttribute('aria-pressed', String(b.dataset.lang === idioma()));
   });
-  document.querySelectorAll('#nav a, .marca').forEach((a) => {
+  document.querySelectorAll('#nav a, .marca, .rodape a[href^="./"], .card, a.botao').forEach((a) => {
     const url = new URL(a.getAttribute('href'), location.href);
     url.searchParams.set('lang', idioma());
     a.href = url.pathname + url.search;
@@ -59,8 +60,25 @@ function atualizarBotaoTema() {
   botao.setAttribute('aria-pressed', String(!escuro));
 }
 
+async function preencherRodape() {
+  const alvo = document.querySelector('#rodape-data');
+  if (!alvo) return;
+  try {
+    const { meta } = await carregarBase();
+    const d = meta.data_dos_dados;
+    const quando = new Intl.DateTimeFormat(idioma() === 'pt' ? 'pt-BR' : 'en', { dateStyle: 'long', timeZone: 'UTC' }).format(
+      new Date(Date.UTC(+d.slice(0, 4), +d.slice(4, 6) - 1, +d.slice(6, 8))),
+    );
+    alvo.textContent = meta.exemplo ? `${quando} (${t('assist.exemplo_titulo').toLowerCase()})` : quando;
+  } catch {
+    alvo.textContent = '–';
+  }
+}
+
 export function iniciar(pagina) {
   paginaAtual = pagina;
+  preencherRodape();
+  document.addEventListener('bgplens:idioma', preencherRodape);
   document.querySelectorAll('.idioma button').forEach((b) => {
     b.addEventListener('click', () => mudarIdioma(b.dataset.lang));
   });

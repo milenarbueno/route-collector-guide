@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'inline-speculation-rules'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'" />
     <meta name="referrer" content="no-referrer" />
-    <title>Assistente · BGPLens</title>
+    <title>BGPLens</title>
     <script src="./antes.js"></script>
     <link rel="stylesheet" href="./src/estilo.css" />
     <script type="speculationrules">
@@ -15,12 +15,11 @@
   <body>
     <a class="pular" href="#conteudo" data-t="nav.pular">Pular para o conteúdo</a>
     <header class="cabecalho">
-      <a class="marca" href="./">BGPLens</a>
+      <a class="marca" href="./">BGP<span class="lens">Lens</span></a>
       <nav id="nav" data-t-aria="nav.principal" aria-label="Navegação principal">
-        <a href="./" data-t="nav.index" aria-current="page">Assistente</a>
-        <a href="./coletor.html" data-t="nav.coletor">Coletor</a>
-        <a href="./comparar.html" data-t="nav.comparar">Comparar</a>
+        <a href="./assistente.html" data-t="nav.assistente">Assistente</a>
         <a href="./explorar.html" data-t="nav.explorar">Explorar</a>
+        <a href="./comparar.html" data-t="nav.comparar">Comparar</a>
         <a href="./projetos.html" data-t="nav.projetos">Projetos</a>
         <a href="./metodologia.html" data-t="nav.metodologia">Metodologia</a>
       </nav>
@@ -32,107 +31,70 @@
         <button id="tema" type="button" aria-pressed="false">Tema claro</button>
       </div>
     </header>
-    <main id="conteudo" tabindex="-1" class="assistente">
-      <div class="topo">
-        <div>
-          <h1 data-t="assist.titulo">Quais coletores usar?</h1>
-          <p data-t="assist.intro" class="sub">Escolha os critérios de acordo com o objetivo da sua pesquisa.</p>
-        </div>
-        <p class="carimbo m" id="carimbo"></p>
-      </div>
-      <div id="aviso-exemplo" class="aviso aviso-mudanca" role="note" hidden>
-        <strong data-t="assist.exemplo_titulo">Dados de exemplo</strong>
-        <span data-t="assist.exemplo_texto">Estes números foram inventados para testar a tela. Não use para pesquisa.</span>
-      </div>
-      <div id="erro-dados" class="aviso aviso-evento" role="alert" hidden>Não foi possível carregar os dados.</div>
-
-      <section class="casos" aria-labelledby="casos-titulo">
-        <h2 data-t="casos.titulo" id="casos-titulo" class="rotulo">Começar por um caso de uso</h2>
-        <div class="casos-lista">
-          <button type="button" class="caso" data-caso="topologia" aria-pressed="false"><strong data-t="casos.topologia">Topologia da Internet</strong><span data-t="casos.topologia_d">Enlaces entre ASes, todos os projetos</span></button>
-          <button type="button" class="caso" data-caso="prefixos" aria-pressed="false"><strong data-t="casos.prefixos">Prefixos</strong><span data-t="casos.prefixos_d">Quem anuncia o quê</span></button>
-          <button type="button" class="caso" data-caso="regiao" aria-pressed="false" aria-controls="cont"><strong data-t="casos.regiao">Por região</strong><span data-t="casos.regiao_d">Enlaces vistos pelos coletores da região que você escolher</span></button>
+    <main id="conteudo" tabindex="-1" class="capa">
+      <section class="laboratorio" aria-labelledby="titulo-capa">
+        <div class="palco" id="palco">
+          <div class="capa-texto">
+            <h1 id="titulo-capa" class="marca-grande">BGP<span class="lens">Lens</span></h1>
+            <p data-t="capa.slogan" class="slogan">Escolha os coletores de rotas BGP certos para a sua pesquisa.</p>
+            <p data-t="capa.texto" class="sub">Projetos como RIPE RIS, RouteViews e PCH mantêm centenas de coletores que registram as rotas da Internet. Cada coletor vê uma parte diferente. O BGPLens compara o que cada um enxerga, em IPv4 e IPv6, e recomenda quais usar para o seu objetivo.</p>
+            <p class="acoes-capa">
+              <a class="botao" href="./assistente.html" data-t="capa.abrir">Abrir o assistente</a>
+              <a class="botao secundario" href="./metodologia.html" data-t="capa.como">Como fazemos</a>
+            </p>
+          </div>
+          <button type="button" id="pausa" class="pausa-oculta" aria-pressed="false">Pausar animação</button>
         </div>
       </section>
-
-      <div class="grade">
-        <form id="criterios" class="painel criterios" aria-labelledby="crit-titulo">
-          <h2 data-t="crit.titulo" id="crit-titulo">Critérios</h2>
-          <fieldset>
-            <legend data-t="crit.objetivo">Otimizar por</legend>
-            <label class="opcao"><input type="radio" name="obj" value="links" checked /> <span data-t="obj.links">Enlaces entre ASes</span></label>
-            <label class="opcao"><input type="radio" name="obj" value="prefixos" /> <span data-t="obj.prefixos">Prefixos</span></label>
-            <label class="opcao"><input type="radio" name="obj" value="origens" /> <span data-t="obj.origens">ASes de origem</span></label>
-            <label class="opcao"><input type="radio" name="obj" value="ases" /> <span data-t="obj.ases">ASes nos caminhos</span></label>
-          </fieldset>
-          <div class="campo">
-            <label for="cont" data-t="crit.regiao">Região dos coletores</label>
-            <select id="cont" name="cont">
-              <option value="todos" data-t="cont.todos">Qualquer lugar</option>
-              <option value="AF" data-t="cont.AF">África</option>
-              <option value="AS" data-t="cont.AS">Ásia</option>
-              <option value="EU" data-t="cont.EU">Europa</option>
-              <option value="NA" data-t="cont.NA">América do Norte</option>
-              <option value="OC" data-t="cont.OC">Oceania</option>
-              <option value="SA" data-t="cont.SA">América do Sul</option>
-            </select>
-          </div>
-          <fieldset>
-            <legend data-t="crit.projetos">Projetos</legend>
-            <label class="opcao"><input type="checkbox" name="proj" value="ris" checked /> <span class="nome-projeto" data-projeto="ris"></span><span data-t="proj.ris">RIPE RIS</span> <span class="m contagem" data-contagem="ris"></span></label>
-            <label class="opcao"><input type="checkbox" name="proj" value="routeviews" checked /> <span class="nome-projeto" data-projeto="routeviews"></span><span data-t="proj.routeviews">RouteViews</span> <span class="m contagem" data-contagem="routeviews"></span></label>
-            <label class="opcao"><input type="checkbox" name="proj" value="pch" checked /> <span class="nome-projeto" data-projeto="pch"></span><span data-t="proj.pch">PCH</span> <span class="m contagem" data-contagem="pch"></span></label>
-            <p id="proj-aviso" class="erro" role="alert" hidden data-t="crit.projetos_min">Escolha pelo menos um projeto.</p>
-          </fieldset>
-          <fieldset>
-            <legend data-t="crit.tipo">Tipo de coletor</legend>
-            <label class="opcao"><input type="radio" name="tipo" value="todos" checked /> <span data-t="tipo.todos">Todos</span></label>
-            <label class="opcao"><input type="radio" name="tipo" value="ixp" /> <span data-t="tipo.ixp">Em IXP</span></label>
-            <label class="opcao"><input type="radio" name="tipo" value="multihop" /> <span data-t="tipo.multihop">Multihop</span></label>
-          </fieldset>
-          <fieldset>
-            <legend data-t="crit.limite">Limite da seleção</legend>
-            <label class="opcao"><input type="radio" name="lim" value="cobertura" checked /> <span data-t="lim.cobertura">Cobertura de até</span></label>
-            <label class="opcao"><input type="radio" name="lim" value="coletores" /> <span data-t="lim.coletores">Até N coletores</span></label>
-            <label class="opcao"><input type="radio" name="lim" value="volume" /> <span data-t="lim.volume">Até um volume por dia</span></label>
-            <div class="limite-valor">
-              <input id="val" name="val" type="number" inputmode="decimal" min="1" max="100" step="1" value="90" class="m" data-t-aria="lim.valor" aria-label="Valor do limite" aria-describedby="val-un" />
-              <span id="val-un"></span>
-            </div>
-          </fieldset>
-          <fieldset>
-            <legend class="visualmente-oculto" data-t="res.unica">Lista única</legend>
-            <label class="opcao"><input type="checkbox" name="unica" id="unica" aria-describedby="unica-d" /> <span data-t="crit.unica">Uma lista só para IPv4 + IPv6</span></label>
-            <p data-t="crit.unica_d" id="unica-d" class="ajuda">Para baixar um conjunto só. A cobertura de cada família continua separada.</p>
-          </fieldset>
-          <button type="button" id="restaurar" class="secundario" data-t="crit.restaurar">Restaurar padrão</button>
-        </form>
-
-        <section class="resultado" aria-labelledby="res-titulo">
-          <h2 data-t="res.titulo" id="res-titulo" class="visualmente-oculto">Resultado</h2>
-          <p id="resumo" class="resumo" aria-live="polite"></p>
-          <p id="aviso-max" class="aviso aviso-mudanca" hidden></p>
-          <div id="cartoes" class="cartoes"></div>
-          <figure class="painel grafico">
-            <figcaption data-t="res.grafico">Cobertura a cada coletor escolhido</figcaption>
-            <div id="grafico"></div>
-            <div class="legenda" aria-hidden="true"><span class="leg-v4">IPv4</span><span class="leg-v6">IPv6</span></div>
-          </figure>
-          <h3 data-t="res.tabelas" class="rotulo">Ordem da recomendação</h3>
-          <div id="tabelas" class="tabelas"></div>
-          <section class="painel baixar" aria-labelledby="baixar-titulo">
-            <h3 data-t="baixar.titulo" id="baixar-titulo">Baixar os dados</h3>
-            <p data-t="baixar.texto" class="ajuda">Endereços das RIBs dos coletores escolhidos, na data dos dados.</p>
-            <div class="botoes">
-              <button type="button" id="baixar-csv" data-t="baixar.csv">Baixar lista (CSV)</button>
-              <button type="button" id="copiar-wget" class="secundario" data-t="baixar.wget">Copiar comando wget</button>
-              <span id="copiar-status" class="ajuda" role="status"></span>
-            </div>
-            <pre id="urls" class="m urls" tabindex="0"></pre>
-          </section>
-        </section>
-      </div>
+      <section class="destinos" aria-labelledby="destinos-titulo">
+        <h2 data-t="capa.para_onde" id="destinos-titulo">Ferramentas</h2>
+        <ul class="cards">
+          <li><a class="card" href="./assistente.html"><svg class="card-icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h10M5 12h10M5 18h6"/><path d="M15 17l2.5 2.5L22 15"/></svg><strong data-t="nav.assistente">Assistente</strong><span data-t="card.assistente">Receba uma lista de coletores para o seu objetivo de pesquisa.</span></a></li>
+          <li><a class="card" href="./explorar.html"><svg class="card-icone" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg><strong data-t="nav.explorar">Explorar</strong><span data-t="card.explorar">Veja todos os coletores no mapa e filtre por projeto, região e tipo.</span></a></li>
+          <li><a class="card" href="./comparar.html"><svg class="card-icone" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="7" height="16"/><rect x="14" y="4" width="7" height="16"/></svg><strong data-t="nav.comparar">Comparar</strong><span data-t="card.comparar">Coloque dois coletores lado a lado e veja o que um vê e o outro não.</span></a></li>
+          <li><a class="card" href="./projetos.html"><svg class="card-icone" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6.5" cy="16.5" r="3.5"/><rect x="9.5" y="3.5" width="6" height="6"/><path d="M18 13l3.5 6.5h-7z"/></svg><strong data-t="nav.projetos">Projetos</strong><span data-t="card.projetos">Compare RIS, RouteViews e PCH: quanto cada um vê sozinho e onde concordam.</span></a></li>
+          <li><a class="card" href="./metodologia.html"><svg class="card-icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 12h7M9 16h7"/></svg><strong data-t="nav.metodologia">Metodologia</strong><span data-t="card.metodologia">Como os dados foram coletados, filtrados e conferidos.</span></a></li>
+        </ul>
+      </section>
     </main>
+    <footer class="rodape">
+      <div class="rodape-grade">
+        <div class="rodape-marca">
+          <a class="marca" href="./">BGP<span class="lens">Lens</span></a>
+          <p data-t="rodape.sobre">Ferramenta para escolher coletores de rotas BGP. Compara RIPE RIS, RouteViews e PCH em IPv4 e IPv6.</p>
+          <p class="rodape-data"><span data-t="rodape.dados">Dados de</span> <span id="rodape-data">–</span></p>
+        </div>
+        <nav aria-labelledby="rodape-nav">
+          <h2 data-t="rodape.navegacao" id="rodape-nav">Navegação</h2>
+          <ul>
+            <li><a href="./assistente.html" data-t="nav.assistente">Assistente</a></li>
+            <li><a href="./explorar.html" data-t="nav.explorar">Explorar</a></li>
+            <li><a href="./comparar.html" data-t="nav.comparar">Comparar</a></li>
+            <li><a href="./projetos.html" data-t="nav.projetos">Projetos</a></li>
+            <li><a href="./metodologia.html" data-t="nav.metodologia">Metodologia</a></li>
+          </ul>
+        </nav>
+        <div>
+          <h2 data-t="rodape.fontes_dados">Fontes dos dados</h2>
+          <ul>
+            <li><a href="https://www.ripe.net/ris" rel="noopener">RIPE NCC RIS</a></li>
+            <li><a href="https://www.routeviews.org/" rel="noopener" data-t="rodape.rv">RouteViews, Universidade de Oregon</a><br /><a class="doi" href="https://doi.org/10.7264/1y7v-2d90" rel="noopener">DOI 10.7264/1y7v-2d90</a></li>
+            <li><a href="https://www.pch.net/resources/BGP_Routing_Data" rel="noopener">Packet Clearing House</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2 data-t="rodape.projeto">Projeto</h2>
+          <ul>
+            <li><a href="https://github.com/milenarbueno/route-collector-guide" rel="noopener" data-t="rodape.repositorio">Código no GitHub</a></li>
+            <li><a href="https://github.com/milenarbueno/route-collector-guide/blob/main/LICENSE" rel="noopener" data-t="rodape.licenca">Licença MIT</a></li>
+            <li><a href="./metodologia.html" data-t="nav.metodologia">Metodologia</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="rodape-base">
+        <span>© 2026 BGPLens</span>
+      </div>
+    </footer>
     <script type="module" src="./src/paginas/index.js"></script>
   </body>
 </html>
