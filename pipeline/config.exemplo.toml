@@ -1,0 +1,3 @@
+base = "/caminho/para/cobertura-coletores"
+saida = "../site/public/dados"
+workers = 4

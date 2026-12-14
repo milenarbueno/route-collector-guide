@@ -1,0 +1,17 @@
+node_modules/
+dist/
+site/dist/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.venv/
+pipeline/config.toml
+.privado
+.env
+*.env
+dados_brutos/
+*.gz
+*.bz2
+!pipeline/testes/dados/*.gz
+.DS_Store

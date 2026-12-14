@@ -1,0 +1,23 @@
+{
+  "site.nome": "BGPLens",
+  "site.descricao": "Which BGP route collectors to use in your research",
+  "nav.pular": "Skip to content",
+  "nav.principal": "Main navigation",
+  "nav.index": "Assistant",
+  "nav.coletor": "Collector",
+  "nav.comparar": "Compare",
+  "nav.explorar": "Explore",
+  "nav.projetos": "Projects",
+  "nav.metodologia": "Methodology",
+  "tema.claro": "Light theme",
+  "tema.escuro": "Dark theme",
+  "pagina.index.titulo": "Assistant",
+  "pagina.coletor.titulo": "Collector",
+  "pagina.comparar.titulo": "Compare collectors",
+  "pagina.explorar.titulo": "Explore",
+  "pagina.projetos.titulo": "Projects",
+  "pagina.metodologia.titulo": "Methodology",
+  "pagina.em_construcao": "Page under construction.",
+  "idioma.grupo": "Language",
+  "tema.trocar": "Switch theme"
+}

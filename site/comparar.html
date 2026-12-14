@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="pt-BR" data-tema="escuro" data-idioma="pt">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'inline-speculation-rules'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'" />
+    <meta name="referrer" content="no-referrer" />
+    <title>Comparar coletores · BGPLens</title>
+    <script src="./antes.js"></script>
+    <link rel="stylesheet" href="./src/estilo.css" />
+    <script type="speculationrules">
+      { "prefetch": [{ "where": { "href_matches": "/*" }, "eagerness": "moderate" }] }
+    </script>
+  </head>
+  <body>
+    <a class="pular" href="#conteudo" data-t="nav.pular">Pular para o conteúdo</a>
+    <header class="cabecalho">
+      <a class="marca" href="./">BGPLens</a>
+      <nav id="nav" data-t-aria="nav.principal" aria-label="Navegação principal">
+        <a href="./" data-t="nav.index">Assistente</a>
+        <a href="./coletor.html" data-t="nav.coletor">Coletor</a>
+        <a href="./comparar.html" data-t="nav.comparar" aria-current="page">Comparar</a>
+        <a href="./explorar.html" data-t="nav.explorar">Explorar</a>
+        <a href="./projetos.html" data-t="nav.projetos">Projetos</a>
+        <a href="./metodologia.html" data-t="nav.metodologia">Metodologia</a>
+      </nav>
+      <div class="acoes">
+        <div class="idioma" role="group" data-t-aria="idioma.grupo" aria-label="Idioma">
+          <button type="button" data-lang="pt" lang="pt-BR" aria-pressed="true">PT</button>
+          <button type="button" data-lang="en" lang="en" aria-pressed="false">EN</button>
+        </div>
+        <button id="tema" type="button" aria-pressed="false">Tema claro</button>
+      </div>
+    </header>
+    <main id="conteudo" tabindex="-1">
+      <h1 data-t="pagina.comparar.titulo">Comparar coletores</h1>
+      <p data-t="pagina.em_construcao">Página em construção.</p>
+    </main>
+    <script type="module" src="./src/paginas/comparar.js"></script>
+  </body>
+</html>

@@ -1,0 +1,157 @@
+@import '@fontsource/ibm-plex-sans/400.css';
+@import '@fontsource/ibm-plex-sans/600.css';
+@import '@fontsource/jetbrains-mono/400.css';
+
+@view-transition {
+  navigation: auto;
+}
+
+:root,
+[data-tema='escuro'] {
+  --fundo: #121417;
+  --painel: #1a1e23;
+  --elevado: #23282e;
+  --borda: #3a4048;
+  --linha: #2c3138;
+  --texto: #f2f4f7;
+  --texto-2: #a7b0bc;
+  --selecao: #38bdf8;
+  --estavel: #10b981;
+  --mudanca: #f59e0b;
+  --evento: #ef4444;
+  --ris: #4589ff;
+  --routeviews: #cc79a7;
+  --pch: #bbcc33;
+  color-scheme: dark;
+}
+
+[data-tema='claro'] {
+  --fundo: #f7f8fa;
+  --painel: #ffffff;
+  --elevado: #eef0f3;
+  --borda: #c4c9d0;
+  --linha: #dde1e6;
+  --texto: #14171a;
+  --texto-2: #4a5360;
+  --selecao: #0369a1;
+  color-scheme: light;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--fundo);
+  color: var(--texto);
+  font: 400 1rem/1.5 'IBM Plex Sans', system-ui, sans-serif;
+}
+
+.m {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-variant-numeric: tabular-nums slashed-zero;
+}
+
+a {
+  color: var(--selecao);
+}
+
+:focus-visible {
+  outline: 2px solid var(--selecao);
+  outline-offset: 2px;
+}
+
+.pular {
+  position: absolute;
+  left: -9999px;
+}
+
+.pular:focus {
+  left: 1rem;
+  top: 1rem;
+  z-index: 10;
+  background: var(--elevado);
+  padding: 0.5rem 1rem;
+}
+
+.cabecalho {
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+  padding: 0 1.5rem;
+  height: 3rem;
+  background: var(--painel);
+  border-bottom: 1px solid var(--borda);
+}
+
+.marca {
+  font-weight: 600;
+  color: var(--texto);
+  text-decoration: none;
+}
+
+#nav {
+  display: flex;
+  gap: 1.5rem;
+  flex: 1;
+}
+
+#nav a {
+  color: var(--texto-2);
+  text-decoration: none;
+  padding: 0.75rem 0;
+  border-bottom: 2px solid transparent;
+}
+
+#nav a[aria-current='page'] {
+  color: var(--texto);
+  border-bottom-color: var(--selecao);
+}
+
+.acoes {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+}
+
+.traduzindo [data-t] {
+  visibility: hidden;
+}
+
+.idioma {
+  display: flex;
+}
+
+.idioma button + button {
+  border-left: 0;
+}
+
+.idioma button[aria-pressed='true'] {
+  background: var(--elevado);
+  border-color: var(--selecao);
+  font-weight: 600;
+}
+
+.acoes button {
+  background: none;
+  border: 1px solid var(--borda);
+  color: var(--texto);
+  font: inherit;
+  padding: 0.25rem 0.75rem;
+  cursor: pointer;
+}
+
+main {
+  max-width: 90rem;
+  margin: 0 auto;
+  padding: 2rem 1.5rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  @view-transition {
+    navigation: none;
+  }
+}

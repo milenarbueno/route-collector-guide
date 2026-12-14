@@ -1,0 +1,23 @@
+{
+  "site.nome": "BGPLens",
+  "site.descricao": "Quais coletores de rotas BGP usar na sua pesquisa",
+  "nav.pular": "Pular para o conteúdo",
+  "nav.principal": "Navegação principal",
+  "nav.index": "Assistente",
+  "nav.coletor": "Coletor",
+  "nav.comparar": "Comparar",
+  "nav.explorar": "Explorar",
+  "nav.projetos": "Projetos",
+  "nav.metodologia": "Metodologia",
+  "tema.claro": "Tema claro",
+  "tema.escuro": "Tema escuro",
+  "pagina.index.titulo": "Assistente",
+  "pagina.coletor.titulo": "Coletor",
+  "pagina.comparar.titulo": "Comparar coletores",
+  "pagina.explorar.titulo": "Explorar",
+  "pagina.projetos.titulo": "Projetos",
+  "pagina.metodologia.titulo": "Metodologia",
+  "pagina.em_construcao": "Página em construção.",
+  "idioma.grupo": "Idioma",
+  "tema.trocar": "Trocar tema"
+}
