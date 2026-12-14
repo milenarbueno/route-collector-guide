@@ -21,7 +21,7 @@ export function t(chave) {
   return TEXTOS[idioma()][chave] ?? TEXTOS.pt[chave] ?? chave;
 }
 
-function traduzir() {
+export function traduzir() {
   document.querySelectorAll('[data-t]').forEach((el) => {
     el.textContent = t(el.dataset.t);
   });
@@ -49,6 +49,7 @@ function mudarIdioma(lang) {
   url.searchParams.set('lang', lang);
   history.replaceState(null, '', url);
   traduzir();
+  document.dispatchEvent(new CustomEvent('bgplens:idioma'));
 }
 
 function atualizarBotaoTema() {

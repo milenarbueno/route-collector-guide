@@ -141,3 +141,13 @@ def test_filtrado_conta_removidos_por_motivo(resultado):
 def test_nao_reprocessa(tmp_path, resultado):
     tarefa = (str(tmp_path), "pch", "xyz", "20261101", [])
     assert extrair.processar(tarefa)[1] == "ja feito"
+
+
+def test_ases_nos_caminhos_da_versao_filtrada(resultado, tmp_path, monkeypatch):
+    import gerar_ases
+
+    pasta = tmp_path / "resultados" / "pch" / "filtrado"
+    (pasta / "ases").mkdir(exist_ok=True)
+    gerar_ases.processar((str(pasta), "xyz_20261101.txt.gz"))
+    with gzip.open(pasta / "ases" / "xyz_20261101.txt.gz", "rt") as f:
+        assert f.read().split("\n")[:-1] == ["v4 100", "v4 200", "v4 15169", "v4 19281", "v6 100", "v6 600"]

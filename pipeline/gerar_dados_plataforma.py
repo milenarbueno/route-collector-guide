@@ -1,8 +1,10 @@
 import csv
+import glob
 import gzip
 import heapq
 import json
 import os
+import shutil
 import sys
 import unicodedata
 from collections import Counter
@@ -12,24 +14,23 @@ from multiprocessing import Pool
 
 import numpy as np
 
-from config import carregar
-
-CFG = carregar()
-BASE = CFG["base"]
-META = os.path.join(BASE, "metadados")
-RES = os.path.join(BASE, "resultados")
-SAIDA = CFG["saida"]
-WORKERS = int(os.environ.get("WORKERS", "6"))
-LIMITE = int(os.environ.get("LIMITE", "100"))
-
 PROJETOS = ("ris", "routeviews", "pch")
 OBJETIVOS = ("links", "prefixos", "origens", "ases")
 FAMILIAS = ("v4", "v6", "ambas")
 CONTINENTES = ("todos", "AF", "AS", "EU", "NA", "OC", "SA")
 TIPOS = ("todos", "ixp", "multihop")
+LIMITE = int(os.environ.get("LIMITE", "100"))
+
+URL_RIS = "https://data.ris.ripe.net/{coletor}/{ano}.{mes}/{arquivo}"
+URL_PCH = "https://downloads.pch.net/files/BGP_Routing_Data/BGP_ROUTES_V{fam}/{ano}/{mes}/{coletor}/{arquivo}"
 
 _ARRAYS = {}
 _TOTAL = 0
+_N4 = None
+
+
+class ConferenciaFalhou(Exception):
+    pass
 
 
 def ler_csv(caminho):
@@ -42,10 +43,10 @@ def normalizar(txt):
     return txt.split(",")[0].split("(")[0].strip()
 
 
-def coordenadas():
+def coordenadas(meta):
     melhor = {}
     peso = {"large_airport": 3, "medium_airport": 2, "small_airport": 1}
-    for r in ler_csv(os.path.join(META, "airports.csv")):
+    for r in ler_csv(os.path.join(meta, "airports.csv")):
         chave = (normalizar(r["municipality"]), r["iso_country"])
         p = peso.get(r["type"], 0)
         if chave[0] and (chave not in melhor or p > melhor[chave][0]):
@@ -63,11 +64,37 @@ def numero(v):
     return int(f) if f.is_integer() else round(f, 2)
 
 
-def montar_coletores(data):
-    coords = coordenadas()
-    ficha = {(r["projeto"], r["coletor"]): r for r in ler_csv(os.path.join(RES, f"ficha_coletores_{data}.csv"))}
+def urls_rib(base, projeto, coletor, data, rv_urls):
+    ano, mes, dia = data[:4], data[4:6], data[6:]
+    pasta = os.path.join(base, "dados", projeto, coletor)
+    if projeto == "ris":
+        arquivos = sorted(glob.glob(os.path.join(pasta, f"bview.{data}.*.gz")))
+        return [URL_RIS.format(coletor=coletor, ano=ano, mes=mes, arquivo=os.path.basename(a)) for a in arquivos]
+    if projeto == "pch":
+        arquivos = sorted(glob.glob(os.path.join(pasta, f"*_bgp_routes.{ano}.{mes}.{dia}.gz")))
+        return [URL_PCH.format(fam="4" if "-ipv4_" in a else "6", ano=ano, mes=mes, coletor=coletor,
+                               arquivo=os.path.basename(a)) for a in arquivos]
+    return rv_urls.get((coletor, data), [])
+
+
+def ler_urls_routeviews(base):
+    urls = {}
+    for caminho in sorted(glob.glob(os.path.join(base, "logs", "ribs_routeviews*.csv"))):
+        for r in ler_csv(caminho):
+            lista = urls.setdefault((r["coletor"], r["data"]), [])
+            if r["url"] not in lista:
+                lista.append(r["url"])
+    return urls
+
+
+def montar_coletores(base, data):
+    meta = os.path.join(base, "metadados")
+    res = os.path.join(base, "resultados")
+    coords = coordenadas(meta)
+    rv_urls = ler_urls_routeviews(base)
+    ficha = {(r["projeto"], r["coletor"]): r for r in ler_csv(os.path.join(res, f"ficha_coletores_{data}.csv"))}
     lista = []
-    for m in ler_csv(os.path.join(META, "coletores.csv")):
+    for m in ler_csv(os.path.join(meta, "coletores.csv")):
         f = ficha.get((m["projeto"], m["coletor"]))
         if not f:
             continue
@@ -84,6 +111,7 @@ def montar_coletores(data):
             "lat": lat_lon[0] if lat_lon else None,
             "lon": lat_lon[1] if lat_lon else None,
             "localizacao_conferir": m["conferir"] == "1",
+            "ribs": urls_rib(base, m["projeto"], m["coletor"], data, rv_urls),
         }
         for k, v in f.items():
             if k not in item and k not in ("coletor", "projeto", "cidade", "pais", "continente", "tipo", "ixp"):
@@ -92,8 +120,8 @@ def montar_coletores(data):
     return lista
 
 
-def caminho_conjunto(projeto, objetivo, coletor, data):
-    return os.path.join(RES, projeto, objetivo, f"{coletor}_{data}.txt.gz")
+def caminho_conjunto(base, projeto, objetivo, coletor, data):
+    return os.path.join(base, "resultados", projeto, "filtrado", objetivo, f"{coletor}_{data}.txt.gz")
 
 
 def ler_itens(caminho, objetivo):
@@ -116,11 +144,10 @@ def ler_itens(caminho, objetivo):
     return itens
 
 
-def montar_arrays(coletores, objetivo, data):
+def montar_arrays(conjuntos):
     ids = {"v4": {}, "v6": {}}
     arrays = {"v4": [], "v6": []}
-    for c in coletores:
-        itens = ler_itens(caminho_conjunto(c["projeto"], objetivo, c["nome"], data), objetivo)
+    for itens in conjuntos:
         for fam in ("v4", "v6"):
             mapa = ids[fam]
             arr = np.fromiter((mapa.setdefault(x, len(mapa)) for x in itens[fam]), dtype=np.int32)
@@ -131,33 +158,38 @@ def montar_arrays(coletores, objetivo, data):
     return arrays, totais
 
 
-def guloso(candidatos):
-    coberto = np.zeros(_TOTAL, dtype=bool)
-    heap = [(-len(_ARRAYS[i]), i) for i in candidatos if len(_ARRAYS[i])]
+def guloso(candidatos, arrays, total, n4=None, limite=LIMITE):
+    coberto = np.zeros(total, dtype=bool)
+    heap = [(-len(arrays[i]), i) for i in candidatos if len(arrays[i])]
     heapq.heapify(heap)
-    passos, acumulado = [], 0
-    while heap and len(passos) < LIMITE:
+    passos, acumulado, acum4 = [], 0, 0
+    while heap and len(passos) < limite:
         _, i = heapq.heappop(heap)
-        ganho = int(np.count_nonzero(~coberto[_ARRAYS[i]]))
+        novos = arrays[i][~coberto[arrays[i]]]
+        ganho = len(novos)
         if ganho == 0:
             continue
-        if heap and ganho < -heap[0][0]:
+        if heap and (-ganho, i) > heap[0]:
             heapq.heappush(heap, (-ganho, i))
             continue
-        coberto[_ARRAYS[i]] = True
+        coberto[novos] = True
         acumulado += ganho
-        passos.append([i, ganho, acumulado])
+        if n4 is None:
+            passos.append([i, ganho, acumulado])
+        else:
+            acum4 += int(np.count_nonzero(novos < n4))
+            passos.append([i, ganho, acumulado, acum4, acumulado - acum4])
     return passos
 
 
-def iniciar(arrays, total):
-    global _ARRAYS, _TOTAL
-    _ARRAYS, _TOTAL = arrays, total
+def iniciar(arrays, total, n4):
+    global _ARRAYS, _TOTAL, _N4
+    _ARRAYS, _TOTAL, _N4 = arrays, total, n4
 
 
 def tarefa(args):
     chave, candidatos = args
-    return chave, guloso(candidatos)
+    return chave, guloso(candidatos, _ARRAYS, _TOTAL, _N4)
 
 
 def combinacoes_projetos():
@@ -178,6 +210,22 @@ def filtros(coletores):
                         and (tipo == "todos" or c["tipo"] == tipo)]
                 if cand:
                     yield f"{cont}|{proj}|{tipo}", cand
+
+
+def conferir(chave, passos, candidatos, arrays, total, n4=None, limite=LIMITE):
+    anterior = 0
+    for p in passos:
+        if p[1] <= 0 or p[2] != anterior + p[1]:
+            raise ConferenciaFalhou(f"{chave}: acumulado não cresce como deveria no coletor {p[0]}")
+        if n4 is not None and p[3] + p[4] != p[2]:
+            raise ConferenciaFalhou(f"{chave}: IPv4 + IPv6 diferente do total no coletor {p[0]}")
+        anterior = p[2]
+    if anterior > total:
+        raise ConferenciaFalhou(f"{chave}: acumulado maior que o total")
+    if len(passos) < limite:
+        uniao = np.unique(np.concatenate([arrays[i] for i in candidatos])) if candidatos else []
+        if anterior != len(uniao):
+            raise ConferenciaFalhou(f"{chave}: lista terminou em {anterior}, mas os candidatos veem {len(uniao)}")
 
 
 def resumo_projetos(coletores, arrays, totais):
@@ -206,43 +254,74 @@ def resumo_projetos(coletores, arrays, totais):
     return saida
 
 
-def main():
-    data = sys.argv[1] if len(sys.argv) > 1 else "20261101"
-    os.makedirs(os.path.join(SAIDA, "recomendacoes"), exist_ok=True)
-    coletores = montar_coletores(data)
-    with open(os.path.join(SAIDA, "coletores.json"), "w") as f:
+def gerar(coletores, conjuntos_por_objetivo, saida, data, workers=1, exemplo=False):
+    final = saida
+    saida = final.rstrip("/") + ".novo"
+    shutil.rmtree(saida, ignore_errors=True)
+    os.makedirs(os.path.join(saida, "recomendacoes"), exist_ok=True)
+    with open(os.path.join(saida, "coletores.json"), "w") as f:
         json.dump(coletores, f, ensure_ascii=False, separators=(",", ":"))
-    print(f"coletores: {len(coletores)}", flush=True)
-
     projetos = {}
     lista_filtros = list(filtros(coletores))
-    for objetivo in OBJETIVOS:
-        arrays, totais = montar_arrays(coletores, objetivo, data)
+    for objetivo, conjuntos in conjuntos_por_objetivo.items():
+        arrays, totais = montar_arrays(conjuntos() if callable(conjuntos) else conjuntos)
         projetos[objetivo] = resumo_projetos(coletores, arrays, totais)
         for fam in FAMILIAS:
             if not totais[fam]:
                 continue
-            iniciar(arrays[fam], totais[fam])
-            with Pool(WORKERS) as pool:
-                resultado = dict(pool.imap_unordered(tarefa, lista_filtros, chunksize=4))
-            with open(os.path.join(SAIDA, "recomendacoes", f"{objetivo}_{fam}.json"), "w") as f:
-                json.dump({"total": totais[fam], "listas": resultado}, f, separators=(",", ":"))
-            print(f"{objetivo} {fam}: total {totais[fam]} | {len(resultado)} combinações", flush=True)
-
-    with open(os.path.join(SAIDA, "projetos.json"), "w") as f:
+            n4 = totais["v4"] if fam == "ambas" else None
+            iniciar(arrays[fam], totais[fam], n4)
+            if workers > 1:
+                with Pool(workers) as pool:
+                    resultado = dict(pool.imap_unordered(tarefa, lista_filtros, chunksize=4))
+            else:
+                resultado = dict(map(tarefa, lista_filtros))
+            cand = dict(lista_filtros)
+            for chave, passos in resultado.items():
+                conferir(chave, passos, cand[chave], arrays[fam], totais[fam], n4)
+            conteudo = {"total": totais[fam], "listas": resultado}
+            if n4 is not None:
+                conteudo["total_v4"], conteudo["total_v6"] = totais["v4"], totais["v6"]
+            with open(os.path.join(saida, "recomendacoes", f"{objetivo}_{fam}.json"), "w") as f:
+                json.dump(conteudo, f, separators=(",", ":"))
+            print(f"{objetivo} {fam}: total {totais[fam]} | {len(resultado)} combinações conferidas", flush=True)
+    with open(os.path.join(saida, "projetos.json"), "w") as f:
         json.dump(projetos, f, separators=(",", ":"))
-    with open(os.path.join(SAIDA, "meta.json"), "w") as f:
+    with open(os.path.join(saida, "meta.json"), "w") as f:
         json.dump({
+            "exemplo": exemplo,
             "data_dos_dados": data,
             "gerado_em": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+            "versao_dados": "filtrado",
             "limite_coletores": LIMITE,
-            "objetivos": OBJETIVOS,
+            "objetivos": list(conjuntos_por_objetivo),
             "familias": FAMILIAS,
             "continentes": CONTINENTES,
             "projetos": combinacoes_projetos(),
             "tipos": TIPOS,
         }, f, ensure_ascii=False, indent=1)
-    print("salvo em", SAIDA)
+    shutil.rmtree(final, ignore_errors=True)
+    os.replace(saida, final)
+
+
+def main():
+    from config import carregar
+
+    cfg = carregar()
+    base = cfg["base"]
+    data = sys.argv[1] if len(sys.argv) > 1 else "20261101"
+    coletores = montar_coletores(base, data)
+    print(f"coletores: {len(coletores)}", flush=True)
+    def leitor(objetivo):
+        return lambda: [ler_itens(caminho_conjunto(base, c["projeto"], objetivo, c["nome"], data), objetivo)
+                        for c in coletores]
+
+    conjuntos = {objetivo: leitor(objetivo) for objetivo in OBJETIVOS}
+    try:
+        gerar(coletores, conjuntos, cfg["saida"], data, workers=cfg["workers"])
+    except ConferenciaFalhou as erro:
+        sys.exit(f"CONFERÊNCIA FALHOU, nada foi publicado: {erro}")
+    print("salvo em", cfg["saida"])
 
 
 if __name__ == "__main__":

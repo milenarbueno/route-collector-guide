@@ -1,0 +1,41 @@
+{
+ "exemplo": true,
+ "data_dos_dados": "20261101",
+ "gerado_em": "2026-12-14T21:38:53+00:00",
+ "versao_dados": "filtrado",
+ "limite_coletores": 100,
+ "objetivos": [
+  "links",
+  "prefixos",
+  "origens",
+  "ases"
+ ],
+ "familias": [
+  "v4",
+  "v6",
+  "ambas"
+ ],
+ "continentes": [
+  "todos",
+  "AF",
+  "AS",
+  "EU",
+  "NA",
+  "OC",
+  "SA"
+ ],
+ "projetos": [
+  "ris",
+  "routeviews",
+  "pch",
+  "ris+routeviews",
+  "ris+pch",
+  "routeviews+pch",
+  "ris+routeviews+pch"
+ ],
+ "tipos": [
+  "todos",
+  "ixp",
+  "multihop"
+ ]
+}
