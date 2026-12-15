@@ -31,9 +31,61 @@
         <button id="tema" type="button" aria-pressed="false">Tema claro</button>
       </div>
     </header>
-    <main id="conteudo" tabindex="-1">
-      <h1 data-t="pagina.explorar.titulo">Explorar</h1>
-      <p data-t="pagina.em_construcao">Página em construção.</p>
+    <main id="conteudo" tabindex="-1" class="explorar">
+      <div class="topo">
+        <div>
+          <h1 data-t="explorar.titulo">Explorar os coletores</h1>
+          <p data-t="explorar.intro" class="sub">Todos os coletores dos três projetos. Filtre e abra a ficha de qualquer um.</p>
+        </div>
+        <p class="carimbo" id="carimbo"></p>
+      </div>
+      <div id="aviso-exemplo" class="aviso aviso-mudanca" role="note" hidden>
+        <strong data-t="assist.exemplo_titulo">Dados de exemplo</strong>
+        <span data-t="assist.exemplo_texto">Estes números foram inventados para testar a tela. Não use para pesquisa.</span>
+      </div>
+      <form id="filtros" class="barra-filtros" aria-labelledby="filtros-titulo">
+        <h2 data-t="explorar.filtros" id="filtros-titulo" class="visualmente-oculto">Filtros</h2>
+        <fieldset>
+          <legend data-t="crit.projetos">Projetos</legend>
+          <div class="linha-opcoes">
+            <label class="opcao"><input type="checkbox" name="proj" value="ris" checked /> <span class="nome-projeto" data-projeto="ris"></span><span data-t="proj.ris">RIPE RIS</span></label>
+            <label class="opcao"><input type="checkbox" name="proj" value="routeviews" checked /> <span class="nome-projeto" data-projeto="routeviews"></span><span data-t="proj.routeviews">RouteViews</span></label>
+            <label class="opcao"><input type="checkbox" name="proj" value="pch" checked /> <span class="nome-projeto" data-projeto="pch"></span><span data-t="proj.pch">PCH</span></label>
+          </div>
+        </fieldset>
+        <div class="campo">
+          <label for="cont" data-t="crit.regiao">Região dos coletores</label>
+          <select id="cont" name="cont">
+            <option value="todos" data-t="cont.todos">Qualquer lugar</option>
+            <option value="AF" data-t="cont.AF">África</option>
+            <option value="AS" data-t="cont.AS">Ásia</option>
+            <option value="EU" data-t="cont.EU">Europa</option>
+            <option value="NA" data-t="cont.NA">América do Norte</option>
+            <option value="OC" data-t="cont.OC">Oceania</option>
+            <option value="SA" data-t="cont.SA">América do Sul</option>
+          </select>
+        </div>
+        <fieldset>
+          <legend data-t="crit.tipo">Tipo de coletor</legend>
+          <div class="linha-opcoes">
+              <label class="opcao"><input type="radio" name="tipo" value="todos" checked /> <span data-t="tipo.todos">Todos</span></label>
+              <label class="opcao"><input type="radio" name="tipo" value="ixp" /> <span data-t="tipo.ixp">IXP</span></label>
+              <label class="opcao"><input type="radio" name="tipo" value="multihop" /> <span data-t="tipo.multihop">Multihop</span></label>
+          </div>
+        </fieldset>
+        <p id="contagem" class="contagem-total" aria-live="polite"></p>
+      </form>
+      <section class="mapa-caixa" aria-labelledby="mapa-titulo">
+        <h2 data-t="explorar.mapa" id="mapa-titulo" class="visualmente-oculto">Mapa dos coletores</h2>
+        <div id="mapa" class="mapa" aria-describedby="mapa-desc"></div>
+        <p data-t="explorar.mapa_desc" id="mapa-desc" class="ajuda">Cada círculo é uma cidade, com o número de coletores dela. Clique para ver a lista e abrir a ficha de cada coletor. A tabela abaixo mostra os mesmos coletores.</p>
+        <p id="mapa-erro" class="aviso aviso-evento" role="alert" hidden data-t="explorar.mapa_erro">Não foi possível desenhar o mapa neste navegador. A lista abaixo tem todos os coletores.</p>
+        <p id="sem-local" class="ajuda" hidden></p>
+      </section>
+      <section aria-labelledby="tabela-titulo">
+        <h2 data-t="explorar.tabela" id="tabela-titulo" class="titulo-secao">Lista de coletores</h2>
+        <div class="painel tabela"><div class="rolagem janela" tabindex="0" data-t-aria="explorar.tabela" aria-label="Lista de coletores"><table id="lista"></table></div></div>
+      </section>
     </main>
     <footer class="rodape">
       <div class="rodape-grade">

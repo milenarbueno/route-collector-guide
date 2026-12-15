@@ -6,12 +6,17 @@ import numpy as np
 from gerar_dados_plataforma import OBJETIVOS, gerar
 
 CIDADES = [
-    ("Amsterdam", "NL", "EU"), ("London", "GB", "EU"), ("Frankfurt", "DE", "EU"), ("Paris", "FR", "EU"),
-    ("São Paulo", "BR", "SA"), ("Rio de Janeiro", "BR", "SA"), ("Santiago", "CL", "SA"), ("Bogotá", "CO", "SA"),
-    ("New York", "US", "NA"), ("Chicago", "US", "NA"), ("Seattle", "US", "NA"), ("Toronto", "CA", "NA"),
-    ("Tokyo", "JP", "AS"), ("Singapore", "SG", "AS"), ("Mumbai", "IN", "AS"), ("Hong Kong", "HK", "AS"),
-    ("Johannesburg", "ZA", "AF"), ("Nairobi", "KE", "AF"), ("Lagos", "NG", "AF"),
-    ("Sydney", "AU", "OC"), ("Auckland", "NZ", "OC"),
+    ("Amsterdam", "NL", "EU", 52.37, 4.90), ("London", "GB", "EU", 51.51, -0.13),
+    ("Frankfurt", "DE", "EU", 50.11, 8.68), ("Paris", "FR", "EU", 48.86, 2.35),
+    ("São Paulo", "BR", "SA", -23.55, -46.63), ("Rio de Janeiro", "BR", "SA", -22.91, -43.17),
+    ("Santiago", "CL", "SA", -33.45, -70.67), ("Bogotá", "CO", "SA", 4.71, -74.07),
+    ("New York", "US", "NA", 40.71, -74.01), ("Chicago", "US", "NA", 41.88, -87.63),
+    ("Seattle", "US", "NA", 47.61, -122.33), ("Toronto", "CA", "NA", 43.65, -79.38),
+    ("Tokyo", "JP", "AS", 35.68, 139.69), ("Singapore", "SG", "AS", 1.35, 103.82),
+    ("Mumbai", "IN", "AS", 19.08, 72.88), ("Hong Kong", "HK", "AS", 22.32, 114.17),
+    ("Johannesburg", "ZA", "AF", -26.20, 28.05), ("Nairobi", "KE", "AF", -1.29, 36.82),
+    ("Lagos", "NG", "AF", 6.52, 3.38), ("Sydney", "AU", "OC", -33.87, 151.21),
+    ("Auckland", "NZ", "OC", -36.85, 174.76),
 ]
 TAMANHO = {"links": (60000, 35000), "prefixos": (90000, 30000), "origens": (8000, 3500), "ases": (9000, 4000)}
 PERFIL = {"ris": (25, 0.55, 0.9), "routeviews": (40, 0.5, 0.9), "pch": (120, 0.04, 0.2)}
@@ -24,14 +29,16 @@ def main():
     coletores = []
     for projeto, (n, _, _) in PERFIL.items():
         for k in range(n):
-            cidade, pais, cont = CIDADES[rng.integers(len(CIDADES))]
+            cidade, pais, cont, lat, lon = CIDADES[rng.integers(len(CIDADES))]
             tipo = "multihop" if projeto != "pch" and rng.random() < 0.25 else "ixp"
             coletores.append({
                 "id": len(coletores), "projeto": projeto, "nome": f"exemplo-{projeto}-{k + 1:02d}",
                 "cidade": cidade, "pais": pais, "continente": cont, "tipo": tipo, "ixp": "",
-                "lat": None, "lon": None, "localizacao_conferir": False,
+                "lat": lat, "lon": lon, "localizacao_conferir": False,
                 "ribs": [f"https://exemplo.invalid/{projeto}/{k + 1:02d}/rib.gz"],
                 "tamanho_mb": round(float(rng.uniform(5, 400 if projeto != "pch" else 15)), 1),
+                "sessoes_v4": 1 if projeto == "pch" else int(rng.integers(5, 120)),
+                "sessoes_v6": 1 if projeto == "pch" else int(rng.integers(3, 90)),
             })
     conjuntos = {}
     for objetivo in OBJETIVOS:

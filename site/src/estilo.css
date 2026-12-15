@@ -211,20 +211,22 @@ h3 {
   padding: 1rem;
 }
 
-button {
-  font: inherit;
-  cursor: pointer;
-  background: var(--selecao);
-  color: var(--texto-botao);
-  border: 1px solid var(--selecao);
-  padding: 0.5rem 1rem;
-  min-height: 2.5rem;
-}
+@layer base {
+  button {
+    font: inherit;
+    cursor: pointer;
+    background: var(--selecao);
+    color: var(--texto-botao);
+    border: 1px solid var(--selecao);
+    padding: 0.5rem 1rem;
+    min-height: 2.5rem;
+  }
 
-button.secundario {
-  background: transparent;
-  color: var(--texto);
-  border-color: var(--borda);
+  button.secundario {
+    background: transparent;
+    color: var(--texto);
+    border-color: var(--borda);
+  }
 }
 
 .aviso {
@@ -891,4 +893,193 @@ button.pequeno {
     grid-column: 1 / -1;
   }
 
+}
+
+.barra-filtros {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 1rem 2.5rem;
+  padding: 1rem 0 1.25rem;
+  border-bottom: 1px solid var(--linha);
+  margin-bottom: 1rem;
+}
+
+.linha-opcoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+}
+
+.contagem-total {
+  margin: 0 0 0 auto;
+  font-size: 1.25rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.mapa-caixa {
+  margin-bottom: 2.5rem;
+}
+
+.mapa {
+  height: clamp(20rem, 55vh, 36rem);
+  border: 1px solid var(--linha);
+  background: var(--fundo);
+}
+
+.mapa-caixa .ajuda {
+  margin-top: 0.5rem;
+}
+
+.titulo-secao {
+  font-family: 'IBM Plex Sans Condensed', 'IBM Plex Sans', sans-serif;
+  font-size: 1.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.explorar tbody th a {
+  color: var(--texto);
+}
+
+.explorar tbody th a:hover {
+  color: var(--selecao);
+}
+
+.mapa .maplibregl-popup-content {
+  background: var(--elevado);
+  color: var(--texto);
+  border: 1px solid var(--borda);
+  border-radius: 0;
+  padding: 0.75rem 2rem 0.75rem 0.875rem;
+  font: inherit;
+  font-size: 0.875rem;
+}
+
+.mapa .maplibregl-popup-tip {
+  border-top-color: var(--borda);
+  border-bottom-color: var(--borda);
+}
+
+.mapa .maplibregl-popup {
+  z-index: 3;
+}
+
+.mapa .maplibregl-marker {
+  z-index: 2;
+}
+
+.mapa .popup strong {
+  color: var(--texto);
+}
+
+.mapa .popup a {
+  color: var(--selecao);
+}
+
+.mapa .popup .ajuda,
+.mapa .popup-lista .ajuda {
+  color: var(--texto-2);
+}
+
+.mapa .maplibregl-popup-close-button {
+  color: var(--texto-2);
+  font-size: 1.25rem;
+  width: 2rem;
+  height: 2rem;
+}
+
+.popup {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.maplibregl-ctrl-attrib {
+  font-size: 0.75rem;
+}
+
+.janela {
+  max-height: 30rem;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.janela thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+
+.rotulos-mapa {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.rotulos-mapa span {
+  position: absolute;
+  top: 0;
+  left: 0;
+  white-space: nowrap;
+  text-shadow:
+    0 0 3px var(--fundo),
+    0 0 3px var(--fundo),
+    0 0 6px var(--fundo);
+}
+
+.rot-pais {
+  font-family: 'IBM Plex Sans Condensed', 'IBM Plex Sans', sans-serif;
+  font-weight: 600;
+  font-size: 0.875rem;
+  color: var(--texto);
+}
+
+.rot-cidade {
+  font-size: 0.75rem;
+  color: var(--texto-2);
+}
+
+.marcador-cidade {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  min-height: 0;
+  border-radius: 50%;
+  background: var(--texto);
+  color: var(--fundo);
+  border: 2px solid var(--fundo);
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.marcador-cidade:hover {
+  background: var(--selecao);
+}
+
+.popup-lista {
+  list-style: none;
+  margin: 0.5rem 0 0;
+  padding: 0;
+  max-height: 14rem;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+
+.popup-lista li {
+  display: grid;
+  grid-template-columns: 12px 1fr auto;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.popup-lista .ajuda {
+  margin: 0;
+  font-size: 0.75rem;
 }

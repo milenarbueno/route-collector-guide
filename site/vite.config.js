@@ -7,6 +7,8 @@ export default defineConfig({
   base: './',
   build: {
     outDir: 'dist',
+    assetsInlineLimit: 0,
+    chunkSizeWarningLimit: 1200,
     rollupOptions: {
       input: Object.fromEntries(paginas.map((p) => [p, resolve(import.meta.dirname, `${p}.html`)])),
     },
