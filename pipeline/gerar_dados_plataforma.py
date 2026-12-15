@@ -120,6 +120,38 @@ def montar_coletores(base, data):
     return lista
 
 
+GRUPOS_PDB = {"NSP": "transito", "Cable/DSL/ISP": "acesso", "Content": "conteudo", "Educational/Research": "educacao"}
+
+
+def ler_ases_info(base):
+    caminho = os.path.join(base, "metadados", "ases_info.csv")
+    info = {}
+    if not os.path.exists(caminho):
+        return info
+    for r in ler_csv(caminho):
+        tipos = r["tipo"].split(";") if r["tipo"] else []
+        resto = "outros" if tipos and tipos != ["Not Disclosed"] else ""
+        grupo = next((GRUPOS_PDB[t] for t in tipos if t in GRUPOS_PDB), resto)
+        info[int(r["asn"])] = (r["nome"], r["pais"], grupo)
+    return info
+
+
+def montar_peers(base, data, coletores):
+    info = ler_ases_info(base)
+    peers = {}
+    for c in coletores:
+        caminho = os.path.join(base, "resultados", c["projeto"], "peers", f"{c['nome']}_{data}.csv")
+        linhas = []
+        if os.path.exists(caminho):
+            for r in ler_csv(caminho):
+                asn = int(r["peer_as"])
+                nome, pais, grupo = info.get(asn, ("", "", ""))
+                linhas.append([r["peer_ip"], asn, nome, pais, grupo, int(r["prefixos_v4"]), int(r["prefixos_v6"]),
+                               int(r["full_v4"]), int(r["full_v6"])])
+        peers[c["id"]] = sorted(linhas, key=lambda x: (-max(x[5], x[6]), x[1]))
+    return peers
+
+
 def caminho_conjunto(base, projeto, objetivo, coletor, data):
     return os.path.join(base, "resultados", projeto, "filtrado", objetivo, f"{coletor}_{data}.txt.gz")
 
@@ -254,18 +286,29 @@ def resumo_projetos(coletores, arrays, totais):
     return saida
 
 
-def gerar(coletores, conjuntos_por_objetivo, saida, data, workers=1, exemplo=False):
+def contagens_por_coletor(coletores, objetivo, arrays):
+    for fam in ("v4", "v6"):
+        if not arrays[fam]:
+            continue
+        tudo = np.concatenate(arrays[fam]) if any(len(a) for a in arrays[fam]) else np.array([], dtype=np.int32)
+        vezes = np.bincount(tudo) if len(tudo) else np.array([], dtype=np.int64)
+        for c, arr in zip(coletores, arrays[fam], strict=True):
+            d = c.setdefault("filtrado", {}).setdefault(objetivo, {})
+            d[fam] = int(len(arr))
+            d[f"exclusivos_{fam}"] = int(np.count_nonzero(vezes[arr] == 1)) if len(arr) else 0
+
+
+def gerar(coletores, conjuntos_por_objetivo, saida, data, workers=1, exemplo=False, peers=None):
     final = saida
     saida = final.rstrip("/") + ".novo"
     shutil.rmtree(saida, ignore_errors=True)
     os.makedirs(os.path.join(saida, "recomendacoes"), exist_ok=True)
-    with open(os.path.join(saida, "coletores.json"), "w") as f:
-        json.dump(coletores, f, ensure_ascii=False, separators=(",", ":"))
     projetos = {}
     lista_filtros = list(filtros(coletores))
     for objetivo, conjuntos in conjuntos_por_objetivo.items():
         arrays, totais = montar_arrays(conjuntos() if callable(conjuntos) else conjuntos)
         projetos[objetivo] = resumo_projetos(coletores, arrays, totais)
+        contagens_por_coletor(coletores, objetivo, arrays)
         for fam in FAMILIAS:
             if not totais[fam]:
                 continue
@@ -285,8 +328,15 @@ def gerar(coletores, conjuntos_por_objetivo, saida, data, workers=1, exemplo=Fal
             with open(os.path.join(saida, "recomendacoes", f"{objetivo}_{fam}.json"), "w") as f:
                 json.dump(conteudo, f, separators=(",", ":"))
             print(f"{objetivo} {fam}: total {totais[fam]} | {len(resultado)} combinações conferidas", flush=True)
+    with open(os.path.join(saida, "coletores.json"), "w") as f:
+        json.dump(coletores, f, ensure_ascii=False, separators=(",", ":"))
     with open(os.path.join(saida, "projetos.json"), "w") as f:
         json.dump(projetos, f, separators=(",", ":"))
+    if peers is not None:
+        os.makedirs(os.path.join(saida, "peers"), exist_ok=True)
+        for cid, linhas in peers.items():
+            with open(os.path.join(saida, "peers", f"{cid}.json"), "w") as f:
+                json.dump(linhas, f, ensure_ascii=False, separators=(",", ":"))
     with open(os.path.join(saida, "meta.json"), "w") as f:
         json.dump({
             "exemplo": exemplo,
@@ -318,7 +368,8 @@ def main():
 
     conjuntos = {objetivo: leitor(objetivo) for objetivo in OBJETIVOS}
     try:
-        gerar(coletores, conjuntos, cfg["saida"], data, workers=cfg["workers"])
+        peers = montar_peers(base, data, coletores)
+        gerar(coletores, conjuntos, cfg["saida"], data, workers=cfg["workers"], peers=peers)
     except ConferenciaFalhou as erro:
         sys.exit(f"CONFERÊNCIA FALHOU, nada foi publicado: {erro}")
     print("salvo em", cfg["saida"])

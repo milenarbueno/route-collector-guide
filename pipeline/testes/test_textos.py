@@ -23,7 +23,7 @@ def test_toda_chave_usada_existe():
     pt = json.loads((TEXTOS / "pt.json").read_text())
     usadas = set()
     for f in list(site.glob("*.html")):
-        usadas |= set(re.findall(r'data-t(?:-aria)?="([^"]+)"', f.read_text()))
+        usadas |= set(re.findall(r'data-t(?:-aria|-placeholder)?="([^"]+)"', f.read_text()))
     for f in (site / "src").rglob("*.js"):
         usadas |= set(re.findall(r"\bt\('([^'`$]+)'\)", f.read_text()))
     assert sorted(k for k in usadas if k not in pt) == []

@@ -96,3 +96,29 @@ def test_gerar_completo(tmp_path):
     assert v4["listas"]["SA|routeviews+pch|todos"] == [[1, 2, 2], [2, 1, 3]]
     assert not (tmp_path / "dados.novo").exists()
     assert json.loads((saida / "meta.json").read_text())["versao_dados"] == "filtrado"
+
+
+def test_contagens_e_exclusivos_por_coletor(tmp_path):
+    coletores = [
+        {"id": 0, "projeto": "ris", "continente": "EU", "tipo": "ixp"},
+        {"id": 1, "projeto": "routeviews", "continente": "SA", "tipo": "multihop"},
+    ]
+    conj = [{"v4": [1, 2, 3], "v6": [7]}, {"v4": [3, 4], "v6": [7, 8]}]
+    g.gerar(coletores, {"links": conj}, str(tmp_path / "d"), "20261101", peers={0: [["192.0.2.1", 64496]], 1: []})
+    c = json.loads((tmp_path / "d" / "coletores.json").read_text())
+    assert c[0]["filtrado"]["links"] == {"v4": 3, "exclusivos_v4": 2, "v6": 1, "exclusivos_v6": 0}
+    assert c[1]["filtrado"]["links"] == {"v4": 2, "exclusivos_v4": 1, "v6": 2, "exclusivos_v6": 1}
+    assert json.loads((tmp_path / "d" / "peers" / "0.json").read_text()) == [["192.0.2.1", 64496]]
+
+
+def test_montar_peers(tmp_path):
+    (tmp_path / "metadados").mkdir()
+    (tmp_path / "metadados" / "ases_info.csv").write_text("asn,nome,tipo,pais,rir\n64496,Rede A,NSP,BR,lacnic\n")
+    pasta = tmp_path / "resultados" / "ris" / "peers"
+    pasta.mkdir(parents=True)
+    (pasta / "rrc00_20261101.csv").write_text(
+        "coletor,data,peer_ip,peer_as,prefixos_v4,prefixos_v6,full_v4,full_v6\n"
+        "rrc00,20261101,192.0.2.1,64496,900000,0,1,0\nrrc00,20261101,192.0.2.2,64497,10,5,0,0\n")
+    peers = g.montar_peers(str(tmp_path), "20261101", [{"id": 0, "projeto": "ris", "nome": "rrc00"}])
+    assert peers[0][0] == ["192.0.2.1", 64496, "Rede A", "BR", "transito", 900000, 0, 1, 0]
+    assert peers[0][1][2:5] == ["", "", ""]

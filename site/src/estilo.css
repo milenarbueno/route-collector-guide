@@ -1083,3 +1083,107 @@ button.pequeno {
   margin: 0;
   font-size: 0.75rem;
 }
+
+.voltar {
+  margin: 0 0 1.5rem;
+  font-size: 0.875rem;
+}
+
+.ficha-topo {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2rem;
+  align-items: center;
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid var(--linha);
+  margin-bottom: 2rem;
+}
+
+.nome-coletor {
+  font-size: clamp(1.75rem, 4vw, 2.75rem);
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  word-break: break-all;
+}
+
+.identidade {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  padding: 0;
+  margin: 0.75rem 0 0;
+  color: var(--texto-2);
+}
+
+.identidade li:first-child {
+  color: var(--texto);
+}
+
+.ficha .carimbo {
+  margin-top: 0.75rem;
+}
+
+.mini-mapa {
+  margin: 0;
+  width: 320px;
+  color: var(--texto-2);
+}
+
+.ficha section {
+  margin-bottom: 2.5rem;
+}
+
+.ficha .tabela {
+  margin-top: 0.75rem;
+}
+
+.numeros {
+  max-width: 44rem;
+}
+
+.numeros td small {
+  color: var(--texto-2);
+  margin-left: 0.5rem;
+}
+
+.numeros .subtitulo {
+  padding-top: 1.25rem;
+  color: var(--texto-2);
+  font-weight: 600;
+  background: none;
+}
+
+.indisponivel {
+  color: var(--texto-2);
+  font-style: italic;
+}
+
+.busca {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 0.75rem;
+}
+
+input[type='search'] {
+  font: inherit;
+  background: var(--elevado);
+  color: var(--texto);
+  border: 0;
+  border-bottom: 1px solid var(--texto-2);
+  padding: 0.5rem 0.75rem;
+  min-height: 2.5rem;
+  width: min(100%, 24rem);
+}
+
+@media (max-width: 60rem) {
+  .ficha-topo {
+    grid-template-columns: 1fr;
+  }
+
+  .mini-mapa {
+    display: none;
+  }
+}

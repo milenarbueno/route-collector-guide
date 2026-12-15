@@ -31,9 +31,47 @@
         <button id="tema" type="button" aria-pressed="false">Tema claro</button>
       </div>
     </header>
-    <main id="conteudo" tabindex="-1">
-      <h1 data-t="pagina.coletor.titulo">Coletor</h1>
-      <p data-t="pagina.em_construcao">Página em construção.</p>
+    <main id="conteudo" tabindex="-1" class="ficha">
+      <p class="voltar"><a href="./explorar.html" data-t="ficha.voltar">Voltar para Explorar</a></p>
+      <div id="aviso-exemplo" class="aviso aviso-mudanca" role="note" hidden>
+        <strong data-t="assist.exemplo_titulo">Dados de exemplo</strong>
+        <span data-t="assist.exemplo_texto">Estes números foram inventados para testar a tela. Não use para pesquisa.</span>
+      </div>
+      <p id="nao-encontrado" class="aviso aviso-evento" role="alert" hidden data-t="ficha.nao_encontrado">Coletor não encontrado. Escolha um coletor na página Explorar.</p>
+      <div id="ficha" hidden>
+        <header class="ficha-topo">
+          <div>
+            <h1 id="nome" class="m nome-coletor"></h1>
+            <ul id="identidade" class="identidade"></ul>
+            <p class="carimbo" id="carimbo"></p>
+          </div>
+          <figure class="mini-mapa" aria-hidden="true"><div id="mini-mapa"></div></figure>
+        </header>
+        <section aria-labelledby="numeros-titulo">
+          <h2 data-t="ficha.numeros" id="numeros-titulo" class="titulo-secao">Números do coletor</h2>
+          <p data-t="ficha.numeros_nota" class="ajuda">Prefixos, enlaces e ASes na versão filtrada dos dados. A porcentagem é sobre tudo que os três projetos juntos veem.</p>
+          <div class="painel tabela"><div class="rolagem" tabindex="0"><table id="numeros" class="numeros"></table></div></div>
+        </section>
+        <section aria-labelledby="peers-titulo">
+          <h2 data-t="ficha.peers" id="peers-titulo" class="titulo-secao">Quem manda rotas para este coletor</h2>
+          <p id="nota-pch" class="ajuda" hidden data-t="ficha.peers_pch">No PCH, o coletor recebe as rotas pelo route server do IXP. A lista mostra os participantes do IXP cujas rotas chegaram, não sessões diretas.</p>
+          <div class="busca">
+            <label for="busca" class="visualmente-oculto" data-t="ficha.buscar">Buscar por AS, nome ou país</label>
+            <input id="busca" type="search" data-t-placeholder="ficha.buscar" placeholder="Buscar por AS, nome ou país" />
+            <span id="peers-contagem" class="ajuda" aria-live="polite"></span>
+          </div>
+          <div class="painel tabela"><div class="rolagem janela" tabindex="0" data-t-aria="ficha.peers" aria-label="Quem manda rotas para este coletor"><table id="peers"></table></div></div>
+        </section>
+        <section class="painel baixar" aria-labelledby="baixar-titulo">
+          <h2 data-t="baixar.titulo" id="baixar-titulo">Baixar os dados</h2>
+          <p data-t="ficha.baixar_texto" class="ajuda">Arquivos de tabela de rotas (RIB) deste coletor, na data dos dados.</p>
+          <div class="botoes">
+            <button type="button" id="copiar-wget" class="secundario" data-t="baixar.wget">Copiar comando wget</button>
+            <span id="copiar-status" class="ajuda" role="status"></span>
+          </div>
+          <pre id="urls" class="m urls" tabindex="0"></pre>
+        </section>
+      </div>
     </main>
     <footer class="rodape">
       <div class="rodape-grade">

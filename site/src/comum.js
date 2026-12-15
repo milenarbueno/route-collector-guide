@@ -26,6 +26,9 @@ export function traduzir() {
   document.querySelectorAll('[data-t]').forEach((el) => {
     el.textContent = t(el.dataset.t);
   });
+  document.querySelectorAll('[data-t-placeholder]').forEach((el) => {
+    el.setAttribute('placeholder', t(el.dataset.tPlaceholder));
+  });
   document.querySelectorAll('[data-t-aria]').forEach((el) => {
     el.setAttribute('aria-label', t(el.dataset.tAria));
   });

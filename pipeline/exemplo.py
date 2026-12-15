@@ -56,7 +56,22 @@ def main():
                 itens = {f: [((x // 1000) << 32) | (x % 1000 + 1) for x in v] for f, v in itens.items()}
             lista.append(itens)
         conjuntos[objetivo] = lista
-    gerar(coletores, conjuntos, saida, "20261101", exemplo=True)
+    nomes = ["Exemplo Trânsito", "Exemplo Acesso", "Exemplo Conteúdo", "Exemplo Universidade", "Exemplo Rede"]
+    grupos = ["transito", "acesso", "conteudo", "educacao", "outros"]
+    peers = {}
+    for c in coletores:
+        n = c["sessoes_v4"] if c["projeto"] != "pch" else int(rng.integers(3, 25))
+        linhas = []
+        for k in range(n):
+            asn = 64496 + int(rng.integers(0, 16)) if rng.random() < 0.5 else 65536 + int(rng.integers(0, 16))
+            g = int(rng.integers(0, len(grupos)))
+            full = rng.random() < (0.5 if c["projeto"] != "pch" else 0.05)
+            p4 = int(rng.integers(900000, 1000000)) if full else int(rng.integers(1, 50000))
+            p6 = int(rng.integers(200000, 230000)) if full else int(rng.integers(0, 20000))
+            linhas.append([f"192.0.2.{k + 1}", asn, f"{nomes[g]} {k + 1}", CIDADES[rng.integers(len(CIDADES))][1],
+                           grupos[g], p4, p6, int(full), int(full)])
+        peers[c["id"]] = sorted(linhas, key=lambda x: (-max(x[5], x[6]), x[1]))
+    gerar(coletores, conjuntos, saida, "20261101", exemplo=True, peers=peers)
     print("dados de exemplo em", saida)
 
 

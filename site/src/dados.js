@@ -34,3 +34,11 @@ export async function carregarBase() {
 export function recomendacao(pasta, objetivo, familia) {
   return json(`./${pasta}/recomendacoes/${objetivo}_${familia}.json`);
 }
+
+export function resumoProjetos(pasta) {
+  return json(`./${pasta}/projetos.json`);
+}
+
+export function peersDoColetor(pasta, id) {
+  return json(`./${pasta}/peers/${id}.json`);
+}
