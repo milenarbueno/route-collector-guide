@@ -15,3 +15,4 @@ dados_brutos/
 *.bz2
 !pipeline/testes/dados/*.gz
 .DS_Store
+site/public/dados/
