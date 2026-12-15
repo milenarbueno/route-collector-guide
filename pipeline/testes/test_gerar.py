@@ -138,3 +138,23 @@ def test_resumo_sessoes():
     assert r["pch"]["v4"] == {"coletores": 1, "sessoes": 1, "sessoes_full": 0, "ases_peer": None}
     assert r["pch"]["v6"]["sessoes_full"] == 1
     assert r["peers_ris_routeviews"]["v4"] == {"so_ris": 1, "ambos": 1, "so_routeviews": 1}
+
+
+def test_intersecoes_igual_a_conta_direta():
+    rng = np.random.default_rng(7)
+    arrays = [np.unique(rng.choice(50, size=rng.integers(0, 30), replace=False)).astype(np.int32) for _ in range(6)]
+    m = g.intersecoes(arrays, 50)
+    for i in range(6):
+        for j in range(6):
+            assert m[i, j] == len(np.intersect1d(arrays[i], arrays[j]))
+
+
+def test_gerar_escreve_comparacoes(tmp_path):
+    coletores = [
+        {"id": 0, "projeto": "ris", "continente": "EU", "tipo": "ixp"},
+        {"id": 1, "projeto": "routeviews", "continente": "SA", "tipo": "multihop"},
+    ]
+    conj = [{"v4": [1, 2, 3], "v6": [7]}, {"v4": [3, 4], "v6": [7, 8]}]
+    g.gerar(coletores, {"links": conj}, str(tmp_path / "d"), "20261101")
+    c0 = json.loads((tmp_path / "d" / "comparar" / "0.json").read_text())
+    assert c0 == {"links": {"v4": [3, 1], "v6": [1, 1]}}

@@ -42,3 +42,7 @@ export function resumoProjetos(pasta) {
 export function peersDoColetor(pasta, id) {
   return json(`./${pasta}/peers/${id}.json`);
 }
+
+export function comparacoes(pasta, id) {
+  return json(`./${pasta}/comparar/${id}.json`);
+}

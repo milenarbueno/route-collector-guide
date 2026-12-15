@@ -13,6 +13,7 @@ from itertools import combinations
 from multiprocessing import Pool
 
 import numpy as np
+from scipy import sparse
 
 PROJETOS = ("ris", "routeviews", "pch")
 OBJETIVOS = ("links", "prefixos", "origens", "ases")
@@ -320,6 +321,15 @@ def resumo_sessoes(coletores, peers):
     return saida
 
 
+def intersecoes(arrays, total):
+    tamanhos = np.fromiter((len(a) for a in arrays), dtype=np.int64, count=len(arrays))
+    indptr = np.zeros(len(arrays) + 1, dtype=np.int64)
+    indptr[1:] = np.cumsum(tamanhos)
+    indices = np.concatenate(arrays) if tamanhos.sum() else np.array([], dtype=np.int32)
+    matriz = sparse.csr_matrix((np.ones(len(indices), dtype=np.int32), indices, indptr), shape=(len(arrays), total))
+    return (matriz @ matriz.T).toarray()
+
+
 def contagens_por_coletor(coletores, objetivo, arrays):
     for fam in ("v4", "v6"):
         if not arrays[fam]:
@@ -338,11 +348,13 @@ def gerar(coletores, conjuntos_por_objetivo, saida, data, workers=1, exemplo=Fal
     shutil.rmtree(saida, ignore_errors=True)
     os.makedirs(os.path.join(saida, "recomendacoes"), exist_ok=True)
     projetos = {}
+    comparar = {}
     lista_filtros = list(filtros(coletores))
     for objetivo, conjuntos in conjuntos_por_objetivo.items():
         arrays, totais = montar_arrays(conjuntos() if callable(conjuntos) else conjuntos)
         projetos[objetivo] = resumo_projetos(coletores, arrays, totais)
         contagens_por_coletor(coletores, objetivo, arrays)
+        comparar[objetivo] = {fam: intersecoes(arrays[fam], totais[fam]) for fam in ("v4", "v6")}
         for fam in FAMILIAS:
             if not totais[fam]:
                 continue
@@ -368,6 +380,12 @@ def gerar(coletores, conjuntos_por_objetivo, saida, data, workers=1, exemplo=Fal
         projetos["sessoes"] = resumo_sessoes(coletores, peers)
     with open(os.path.join(saida, "projetos.json"), "w") as f:
         json.dump(projetos, f, separators=(",", ":"))
+    os.makedirs(os.path.join(saida, "comparar"), exist_ok=True)
+    for c in coletores:
+        i = c["id"]
+        conteudo = {o: {fam: m[i].tolist() for fam, m in fams.items()} for o, fams in comparar.items()}
+        with open(os.path.join(saida, "comparar", f"{i}.json"), "w") as f:
+            json.dump(conteudo, f, separators=(",", ":"))
     if peers is not None:
         os.makedirs(os.path.join(saida, "peers"), exist_ok=True)
         for cid, linhas in peers.items():

@@ -31,9 +31,191 @@
         <button id="tema" type="button" aria-pressed="false">Tema claro</button>
       </div>
     </header>
-    <main id="conteudo" tabindex="-1">
-      <h1 data-t="pagina.metodologia.titulo">Metodologia</h1>
-      <p data-t="pagina.em_construcao">Página em construção.</p>
+    <main id="conteudo" tabindex="-1" class="metodologia">
+      <div class="topo">
+        <div>
+          <h1 data-t="pagina.metodologia.titulo">Metodologia</h1>
+        </div>
+      </div>
+      <div class="met-grade">
+        <nav class="met-indice" aria-labelledby="indice-titulo">
+          <h2 id="indice-titulo" data-t="met.indice">Nesta página</h2>
+          <ol data-lingua="pt">
+          <li><a href="#fontes-pt">Fontes dos dados</a></li>
+          <li><a href="#extracao-pt">Extração</a></li>
+          <li><a href="#filtragem-pt">Filtragem</a></li>
+          <li><a href="#metricas-pt">Métricas</a></li>
+          <li><a href="#recomendacao-pt">Recomendação</a></li>
+          <li><a href="#conferencias-pt">Conferências</a></li>
+          <li><a href="#limitacoes-pt">Limitações</a></li>
+          <li><a href="#citar-pt">Código e citação</a></li>
+          </ol>
+          <ol data-lingua="en" lang="en">
+          <li><a href="#fontes-en">Data sources</a></li>
+          <li><a href="#extracao-en">Extraction</a></li>
+          <li><a href="#filtragem-en">Filtering</a></li>
+          <li><a href="#metricas-en">Metrics</a></li>
+          <li><a href="#recomendacao-en">Recommendation</a></li>
+          <li><a href="#conferencias-en">Checks</a></li>
+          <li><a href="#limitacoes-en">Limitations</a></li>
+          <li><a href="#citar-en">Code and citation</a></li>
+          </ol>
+        </nav>
+        <article class="met-texto" data-lingua="pt">
+        <section id="fontes-pt" aria-labelledby="fontes-pt-t">
+          <h2 id="fontes-pt-t" class="titulo-secao">Fontes dos dados</h2>
+          <p>O BGPLens usa as tabelas de rotas (RIBs) publicadas por três projetos de coleta de rotas da Internet. Cada atualização usa um retrato de um único dia, à meia-noite (UTC). A data do retrato aparece em cada página da ferramenta.</p>
+<table><thead><tr><th scope="col">Projeto</th><th scope="col">Arquivo usado</th></tr></thead><tbody>
+<tr><th scope="row">RIPE RIS</th><td>bview das 00:00, formato MRT</td></tr>
+<tr><th scope="row">RouteViews</th><td>RIB das 00:00, formato MRT</td></tr>
+<tr><th scope="row">PCH</th><td>Tabela diária em texto (<span class="m">show ip bgp</span>), um arquivo para IPv4 e outro para IPv6</td></tr>
+</tbody></table>
+<p>No RouteViews, alguns coletores publicam as mesmas tabelas com nomes diferentes. Fica só um de cada par. No PCH, a lista de coletores vem dos arquivos publicados no dia. Um coletor só é considerado ausente quando o arquivo não existe ou não é uma tabela válida, o que é conferido pelo conteúdo do arquivo e não só pela resposta do servidor.</p>
+        </section>
+        <section id="extracao-pt" aria-labelledby="extracao-pt-t">
+          <h2 id="extracao-pt-t" class="titulo-secao">Extração</h2>
+          <p>As tabelas em formato MRT (RIS e RouteViews) são lidas com a biblioteca bgpkit. As do PCH, que vêm em texto, são lidas por um leitor próprio. De cada rota tiramos o prefixo, o caminho de ASes e quem a enviou.</p>
+<ul>
+<li><strong>Peer.</strong> No RIS e no RouteViews, cada par (endereço do peer, AS do peer) é uma sessão. No PCH, o coletor recebe as rotas do IXP pelo route server numa única sessão. Os participantes do IXP aparecem como o primeiro AS do caminho.</li>
+<li><strong>Rotas repetidas.</strong> As tabelas do PCH repetem a mesma rota várias vezes. Cada prefixo conta uma vez por sessão.</li>
+<li><strong>Caminhos.</strong> Repetições do mesmo AS no caminho (prepend) são removidas. Caminhos com conjuntos de ASes (AS_SET) ou confederações não entram na contagem de enlaces e origens.</li>
+<li><strong>ASes privados e reservados</strong> não entram em enlaces nem em origens: 0, 23456, 64496–65551 e 4200000000–4294967295.</li>
+</ul>
+        </section>
+        <section id="filtragem-pt" aria-labelledby="filtragem-pt-t">
+          <h2 id="filtragem-pt-t" class="titulo-secao">Filtragem</h2>
+          <p>A extração grava duas versões. A <strong>bruta</strong> mantém tudo e é a usada no trabalho que deu origem à ferramenta. A <strong>filtrada</strong>, usada na plataforma, descarta a rota inteira (prefixo, origem e enlaces) quando:</p>
+<table><thead><tr><th scope="col">Motivo</th><th scope="col">IPv4</th><th scope="col">IPv6</th></tr></thead><tbody>
+<tr><th scope="row">Endereço reservado</th><td>Faixas privadas, de documentação, multicast e afins (por exemplo <span class="m">10.0.0.0/8</span>)</td><td>Fora de <span class="m">2000::/3</span>, ou faixas de documentação e transição</td></tr>
+<tr><th scope="row">Específico demais</th><td>Mais longo que /24</td><td>Mais longo que /48</td></tr>
+<tr><th scope="row">Amplo demais</th><td>Mais curto que /8</td><td>Mais curto que /16</td></tr>
+<tr><th scope="row">Origem inválida</th><td colspan="2">AS de origem privado ou reservado</td></tr>
+</tbody></table>
+<p>Um prefixo continua na versão filtrada se pelo menos uma rota dele for válida. A cada atualização, a lista do que foi removido, com o motivo, é guardada por coletor, para quem quiser estudar esses anúncios.</p>
+        </section>
+        <section id="metricas-pt" aria-labelledby="metricas-pt-t">
+          <h2 id="metricas-pt-t" class="titulo-secao">Métricas</h2>
+          <dl>
+<dt>Enlace</dt><dd>Par de ASes vizinhos em algum caminho, sem direção. Os enlaces de IPv4 e de IPv6 são contados separados.</dd>
+<dt>Prefixo</dt><dd>Bloco de endereços anunciado.</dd>
+<dt>AS de origem</dt><dd>Último AS do caminho, o que anuncia o prefixo.</dd>
+<dt>ASes nos caminhos</dt><dd>Todo AS que aparece em algum caminho.</dd>
+<dt>Cobertura</dt><dd>Parte do total que um coletor, ou um conjunto de coletores, vê. O total é tudo que os três projetos juntos veem na versão filtrada.</dd>
+</dl>
+        </section>
+        <section id="recomendacao-pt" aria-labelledby="recomendacao-pt-t">
+          <h2 id="recomendacao-pt-t" class="titulo-secao">Recomendação</h2>
+          <p>Para cada objetivo e família, a lista de coletores é montada assim: primeiro o coletor que vê mais itens; depois, a cada passo, o que acrescenta mais itens ainda não vistos. É o método guloso.</p>
+<ul>
+<li>Ele não garante a melhor combinação possível, mas garante pelo menos cerca de 63% dela. Isso é conferido nos testes automáticos, comparando com a melhor combinação calculada por força bruta em listas pequenas.</li>
+<li>Em empate, vence sempre o mesmo coletor, então a lista é igual toda vez que os dados são os mesmos.</li>
+<li>As listas são calculadas antes, para cada combinação de região, projetos e tipo de coletor, com até 100 coletores. O limite da seleção (cobertura, número de coletores ou volume por dia) só corta a lista pronta.</li>
+</ul>
+        </section>
+        <section id="conferencias-pt" aria-labelledby="conferencias-pt-t">
+          <h2 id="conferencias-pt-t" class="titulo-secao">Conferências</h2>
+          <p>A cada atualização, nada é publicado sem passar por estas conferências:</p>
+<ul>
+<li><strong>Validação da extração.</strong> Antes da primeira publicação, a versão bruta foi comparada com o estudo que deu origem à ferramenta, coletor por coletor, e os resultados ficaram idênticos.</li>
+<li><strong>Arquivos válidos.</strong> Todo arquivo baixado é conferido pelo conteúdo antes de ser lido. Uma página de erro nunca entra como tabela de rotas.</li>
+<li><strong>Cada lista de recomendação é conferida:</strong> o acumulado só cresce; IPv4 mais IPv6 bate com o total na lista única; e, quando a lista termina antes do limite, o acumulado é igual a tudo que os coletores candidatos veem.</li>
+<li><strong>Tudo ou nada.</strong> Os dados são gerados numa pasta à parte e só substituem os anteriores se todas as conferências passarem.</li>
+<li><strong>Testes automáticos</strong> rodam a cada mudança no código, com casos conhecidos para cada regra de extração, filtragem e recomendação.</li>
+</ul>
+        </section>
+        <section id="limitacoes-pt" aria-labelledby="limitacoes-pt-t">
+          <h2 id="limitacoes-pt-t" class="titulo-secao">Limitações</h2>
+          <ul>
+<li>Os números valem para a data do retrato indicada em cada página. O comportamento dos coletores pode mudar de uma atualização para outra.</li>
+<li>No PCH, cada coletor tem uma sessão (o route server). A comparação de peers só faz sentido entre RIS e RouteViews.</li>
+<li>A contagem de prefixos por peer, usada para dizer se a sessão manda a tabela completa, vem da versão bruta.</li>
+<li>A localização de cada coletor é a da cidade informada pelo projeto, com coordenadas aproximadas.</li>
+<li>O índice de viés dos peers ainda não foi calculado e não aparece na ferramenta.</li>
+</ul>
+        </section>
+        <section id="citar-pt" aria-labelledby="citar-pt-t">
+          <h2 id="citar-pt-t" class="titulo-secao">Código e citação</h2>
+          <p>O código é aberto, sob licença MIT, em <a href="https://github.com/milenarbueno/route-collector-guide" rel="noopener">github.com/milenarbueno/route-collector-guide</a>. Ao usar os dados, cite também as fontes: RIPE NCC RIS, RouteViews (DOI <span class="m">10.7264/1y7v-2d90</span>) e Packet Clearing House.</p>
+        </section>
+        </article>
+        <article class="met-texto" data-lingua="en" lang="en">
+        <section id="fontes-en" aria-labelledby="fontes-en-t">
+          <h2 id="fontes-en-t" class="titulo-secao">Data sources</h2>
+          <p>BGPLens uses the routing tables (RIBs) published by three Internet route collection projects. Each update uses a snapshot from a single day, at midnight (UTC). The snapshot date is shown on every page of the tool.</p>
+<table><thead><tr><th scope="col">Project</th><th scope="col">File used</th></tr></thead><tbody>
+<tr><th scope="row">RIPE RIS</th><td>00:00 bview, MRT format</td></tr>
+<tr><th scope="row">RouteViews</th><td>00:00 RIB, MRT format</td></tr>
+<tr><th scope="row">PCH</th><td>Daily text table (<span class="m">show ip bgp</span>), one file for IPv4 and one for IPv6</td></tr>
+</tbody></table>
+<p>At RouteViews, some collectors publish the same tables under different names. Only one of each pair is kept. At PCH, the collector list comes from the files published that day. A collector is only treated as absent when the file does not exist or is not a valid table, which is checked from the file's content and not just the server's response.</p>
+        </section>
+        <section id="extracao-en" aria-labelledby="extracao-en-t">
+          <h2 id="extracao-en-t" class="titulo-secao">Extraction</h2>
+          <p>MRT tables (RIS and RouteViews) are read with the bgpkit library. PCH tables, which come as text, are read by our own parser. From each route we take the prefix, the AS path and who sent it.</p>
+<ul>
+<li><strong>Peer.</strong> At RIS and RouteViews, each (peer address, peer AS) pair is one session. At PCH, the collector receives the IXP's routes through the route server in a single session. IXP participants appear as the first AS in the path.</li>
+<li><strong>Repeated routes.</strong> PCH tables repeat the same route several times. Each prefix counts once per session.</li>
+<li><strong>Paths.</strong> Repetitions of the same AS in the path (prepending) are removed. Paths with AS sets (AS_SET) or confederations are left out of link and origin counts.</li>
+<li><strong>Private and reserved ASes</strong> are left out of links and origins: 0, 23456, 64496–65551 and 4200000000–4294967295.</li>
+</ul>
+        </section>
+        <section id="filtragem-en" aria-labelledby="filtragem-en-t">
+          <h2 id="filtragem-en-t" class="titulo-secao">Filtering</h2>
+          <p>Extraction writes two versions. The <strong>raw</strong> one keeps everything and is the one used in the study that led to this tool. The <strong>filtered</strong> one, used by the platform, drops the whole route (prefix, origin and links) when:</p>
+<table><thead><tr><th scope="col">Reason</th><th scope="col">IPv4</th><th scope="col">IPv6</th></tr></thead><tbody>
+<tr><th scope="row">Reserved address</th><td>Private, documentation, multicast and similar ranges (for example <span class="m">10.0.0.0/8</span>)</td><td>Outside <span class="m">2000::/3</span>, or documentation and transition ranges</td></tr>
+<tr><th scope="row">Too specific</th><td>Longer than /24</td><td>Longer than /48</td></tr>
+<tr><th scope="row">Too broad</th><td>Shorter than /8</td><td>Shorter than /16</td></tr>
+<tr><th scope="row">Invalid origin</th><td colspan="2">Private or reserved origin AS</td></tr>
+</tbody></table>
+<p>A prefix stays in the filtered version if at least one of its routes is valid. At every update, the list of what was removed, with the reason, is kept per collector, for anyone who wants to study these announcements.</p>
+        </section>
+        <section id="metricas-en" aria-labelledby="metricas-en-t">
+          <h2 id="metricas-en-t" class="titulo-secao">Metrics</h2>
+          <dl>
+<dt>Link</dt><dd>A pair of neighbouring ASes on some path, without direction. IPv4 and IPv6 links are counted separately.</dd>
+<dt>Prefix</dt><dd>An announced block of addresses.</dd>
+<dt>Origin AS</dt><dd>The last AS on the path, the one announcing the prefix.</dd>
+<dt>ASes in paths</dt><dd>Every AS that shows up on some path.</dd>
+<dt>Coverage</dt><dd>The share of the total that a collector, or a set of collectors, sees. The total is everything the three projects see together in the filtered version.</dd>
+</dl>
+        </section>
+        <section id="recomendacao-en" aria-labelledby="recomendacao-en-t">
+          <h2 id="recomendacao-en-t" class="titulo-secao">Recommendation</h2>
+          <p>For each goal and family, the collector list is built like this: first the collector that sees the most items; then, at each step, the one that adds the most items not yet seen. This is the greedy method.</p>
+<ul>
+<li>It does not guarantee the best possible combination, but it guarantees at least about 63% of it. This is checked in the automated tests, against the best combination found by brute force on small lists.</li>
+<li>Ties always go to the same collector, so the list is the same every time the data is the same.</li>
+<li>Lists are computed in advance for each combination of region, projects and collector type, with up to 100 collectors. The selection limit (coverage, number of collectors or daily volume) only cuts the ready-made list.</li>
+</ul>
+        </section>
+        <section id="conferencias-en" aria-labelledby="conferencias-en-t">
+          <h2 id="conferencias-en-t" class="titulo-secao">Checks</h2>
+          <p>At every update, nothing is published without passing these checks:</p>
+<ul>
+<li><strong>Extraction validation.</strong> Before the first release, the raw version was compared with the study that led to this tool, collector by collector, and the results matched exactly.</li>
+<li><strong>Valid files.</strong> Every downloaded file is checked by its content before being read. An error page never gets in as a routing table.</li>
+<li><strong>Every recommendation list is checked:</strong> the running total only grows; IPv4 plus IPv6 matches the total in the single list; and when a list ends before the limit, the running total equals everything the candidate collectors see.</li>
+<li><strong>All or nothing.</strong> Data is generated in a separate folder and only replaces the previous data if every check passes.</li>
+<li><strong>Automated tests</strong> run on every code change, with known cases for each extraction, filtering and recommendation rule.</li>
+</ul>
+        </section>
+        <section id="limitacoes-en" aria-labelledby="limitacoes-en-t">
+          <h2 id="limitacoes-en-t" class="titulo-secao">Limitations</h2>
+          <ul>
+<li>The figures hold for the snapshot date shown on each page. Collector behaviour can change from one update to the next.</li>
+<li>At PCH, each collector has one session (the route server). Comparing peers only makes sense between RIS and RouteViews.</li>
+<li>The per-peer prefix count, used to tell whether a session sends the full table, comes from the raw version.</li>
+<li>Each collector's location is the city given by the project, with approximate coordinates.</li>
+<li>The peer bias index has not been computed yet and does not appear in the tool.</li>
+</ul>
+        </section>
+        <section id="citar-en" aria-labelledby="citar-en-t">
+          <h2 id="citar-en-t" class="titulo-secao">Code and citation</h2>
+          <p>The code is open source under the MIT license at <a href="https://github.com/milenarbueno/route-collector-guide" rel="noopener">github.com/milenarbueno/route-collector-guide</a>. When using the data, please also cite the sources: RIPE NCC RIS, RouteViews (DOI <span class="m">10.7264/1y7v-2d90</span>) and Packet Clearing House.</p>
+        </section>
+        </article>
+      </div>
     </main>
     <footer class="rodape">
       <div class="rodape-grade">
