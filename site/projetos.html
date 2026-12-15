@@ -31,9 +31,57 @@
         <button id="tema" type="button" aria-pressed="false">Tema claro</button>
       </div>
     </header>
-    <main id="conteudo" tabindex="-1">
-      <h1 data-t="pagina.projetos.titulo">Projetos</h1>
-      <p data-t="pagina.em_construcao">Página em construção.</p>
+    <main id="conteudo" tabindex="-1" class="projetos">
+      <div class="topo">
+        <div>
+          <h1 data-t="proj.titulo">Os três projetos</h1>
+          <p data-t="proj.intro" class="sub">Como RIPE RIS, RouteViews e PCH se comparam: o que cada um entrega, quanto vê sozinho e onde concordam. Sempre em IPv4 e IPv6.</p>
+        </div>
+        <p class="carimbo" id="carimbo"></p>
+      </div>
+      <div id="aviso-exemplo" class="aviso aviso-mudanca" role="note" hidden>
+        <strong data-t="assist.exemplo_titulo">Dados de exemplo</strong>
+        <span data-t="assist.exemplo_texto">Estes números foram inventados para testar a tela. Não use para pesquisa.</span>
+      </div>
+      <p id="erro-dados" class="aviso aviso-evento" role="alert" hidden data-t="assist.sem_dados">Não foi possível carregar os dados.</p>
+      <section class="secao-projetos" aria-labelledby="entrega-titulo">
+        <h2 data-t="proj.entrega" id="entrega-titulo" class="titulo-secao">O que cada projeto entrega</h2>
+        <p data-t="proj.entrega_nota" class="ajuda">No PCH, cada coletor recebe as rotas do IXP numa única sessão, pelo route server. Por isso não há ASes peer para contar como nos outros projetos.</p>
+        <div class="painel tabela"><div class="rolagem" tabindex="0"><table id="tab-entrega"></table></div></div>
+      </section>
+      <section class="secao-projetos" aria-labelledby="sozinho-titulo">
+        <h2 data-t="proj.sozinho" id="sozinho-titulo" class="titulo-secao">Quanto cada projeto vê sozinho</h2>
+        <p data-t="proj.sozinho_nota" class="ajuda">Porcentagem de tudo que os três projetos juntos veem.</p>
+        <div class="graficos-duplos" id="graf-sozinho"></div>
+        <details class="detalhes"><summary data-t="proj.ver_numeros">Ver os números</summary><div class="rolagem" tabindex="0"><table id="tab-sozinho"></table></div></details>
+      </section>
+      <section class="secao-projetos" aria-labelledby="concordam-titulo">
+        <h2 data-t="proj.concordam" id="concordam-titulo" class="titulo-secao">Onde os projetos concordam</h2>
+        <p data-t="proj.concordam_nota" class="ajuda">Cada barra é tudo que os três projetos juntos veem, dividido por quem vê cada parte.</p>
+        <div class="legenda-barras" id="leg-concordam"></div>
+        <div class="graficos-duplos" id="graf-concordam"></div>
+      </section>
+      <section class="secao-projetos" aria-labelledby="peers-titulo">
+        <h2 data-t="proj.peers" id="peers-titulo" class="titulo-secao">Os peers do RIS e do RouteViews</h2>
+        <p data-t="proj.peers_nota" class="ajuda">ASes peer de cada projeto. Um enlace só aparece se algum peer usa aquele caminho, então peers diferentes levam a enlaces diferentes.</p>
+        <div class="legenda-barras" id="leg-peers"></div>
+        <div id="graf-peers"></div>
+      </section>
+      <section class="secao-projetos" aria-labelledby="juntar-titulo">
+        <h2 data-t="proj.juntar" id="juntar-titulo" class="titulo-secao">Vale a pena juntar os projetos?</h2>
+        <p data-t="proj.juntar_nota" class="ajuda">Cobertura de cada projeto sozinho e das combinações.</p>
+        <div class="campo campo-linha">
+          <label for="metrica" data-t="proj.metrica">Métrica</label>
+          <select id="metrica">
+            <option value="links" data-t="obj.links">Enlaces entre ASes</option>
+            <option value="prefixos" data-t="obj.prefixos">Prefixos</option>
+            <option value="origens" data-t="obj.origens">ASes de origem</option>
+            <option value="ases" data-t="obj.ases">ASes nos caminhos</option>
+          </select>
+        </div>
+        <p id="resumo-juntar" class="resumo" aria-live="polite"></p>
+        <div class="graficos-duplos" id="graf-juntar"></div>
+      </section>
     </main>
     <footer class="rodape">
       <div class="rodape-grade">

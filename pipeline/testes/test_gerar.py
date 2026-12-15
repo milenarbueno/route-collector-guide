@@ -104,11 +104,12 @@ def test_contagens_e_exclusivos_por_coletor(tmp_path):
         {"id": 1, "projeto": "routeviews", "continente": "SA", "tipo": "multihop"},
     ]
     conj = [{"v4": [1, 2, 3], "v6": [7]}, {"v4": [3, 4], "v6": [7, 8]}]
-    g.gerar(coletores, {"links": conj}, str(tmp_path / "d"), "20261101", peers={0: [["192.0.2.1", 64496]], 1: []})
+    peers = {0: [["192.0.2.1", 64496, "", "", "", 10, 0, 0, 0]], 1: []}
+    g.gerar(coletores, {"links": conj}, str(tmp_path / "d"), "20261101", peers=peers)
     c = json.loads((tmp_path / "d" / "coletores.json").read_text())
     assert c[0]["filtrado"]["links"] == {"v4": 3, "exclusivos_v4": 2, "v6": 1, "exclusivos_v6": 0}
     assert c[1]["filtrado"]["links"] == {"v4": 2, "exclusivos_v4": 1, "v6": 2, "exclusivos_v6": 1}
-    assert json.loads((tmp_path / "d" / "peers" / "0.json").read_text()) == [["192.0.2.1", 64496]]
+    assert json.loads((tmp_path / "d" / "peers" / "0.json").read_text())[0][:2] == ["192.0.2.1", 64496]
 
 
 def test_montar_peers(tmp_path):
@@ -122,3 +123,18 @@ def test_montar_peers(tmp_path):
     peers = g.montar_peers(str(tmp_path), "20261101", [{"id": 0, "projeto": "ris", "nome": "rrc00"}])
     assert peers[0][0] == ["192.0.2.1", 64496, "Rede A", "BR", "transito", 900000, 0, 1, 0]
     assert peers[0][1][2:5] == ["", "", ""]
+
+
+def test_resumo_sessoes():
+    coletores = [{"id": 0, "projeto": "ris"}, {"id": 1, "projeto": "routeviews"}, {"id": 2, "projeto": "pch"}]
+    peers = {
+        0: [["a", 1, "", "", "", 900000, 0, 1, 0], ["b", 2, "", "", "", 10, 5, 0, 0]],
+        1: [["c", 2, "", "", "", 20, 0, 0, 0], ["d", 3, "", "", "", 900000, 200000, 1, 1]],
+        2: [["e", 4, "", "", "", 5, 200000, 0, 1], ["f", 5, "", "", "", 7, 0, 0, 0]],
+    }
+    r = g.resumo_sessoes(coletores, peers)
+    assert r["ris"]["v4"] == {"coletores": 1, "sessoes": 2, "sessoes_full": 1, "ases_peer": 2}
+    assert r["ris"]["v6"] == {"coletores": 1, "sessoes": 1, "sessoes_full": 0, "ases_peer": 1}
+    assert r["pch"]["v4"] == {"coletores": 1, "sessoes": 1, "sessoes_full": 0, "ases_peer": None}
+    assert r["pch"]["v6"]["sessoes_full"] == 1
+    assert r["peers_ris_routeviews"]["v4"] == {"so_ris": 1, "ambos": 1, "so_routeviews": 1}

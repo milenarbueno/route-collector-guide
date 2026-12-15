@@ -286,6 +286,40 @@ def resumo_projetos(coletores, arrays, totais):
     return saida
 
 
+def resumo_sessoes(coletores, peers):
+    saida = {}
+    ases = {}
+    for proj in PROJETOS:
+        saida[proj] = {}
+        for k, fam in ((5, "v4"), (6, "v6")):
+            col, sess, full, asns = 0, 0, 0, set()
+            for c in coletores:
+                if c["projeto"] != proj:
+                    continue
+                linhas = [x for x in peers.get(c["id"], []) if x[k] > 0]
+                if not linhas:
+                    continue
+                col += 1
+                tem_full = sum(1 for x in linhas if x[k + 2])
+                if proj == "pch":
+                    sess += 1
+                    full += 1 if tem_full else 0
+                else:
+                    sess += len(linhas)
+                    full += tem_full
+                    asns.update(x[1] for x in linhas)
+            saida[proj][fam] = {"coletores": col, "sessoes": sess, "sessoes_full": full,
+                                "ases_peer": len(asns) if proj != "pch" else None}
+            ases[(proj, fam)] = asns
+    saida["peers_ris_routeviews"] = {
+        fam: {"so_ris": len(ases[("ris", fam)] - ases[("routeviews", fam)]),
+              "ambos": len(ases[("ris", fam)] & ases[("routeviews", fam)]),
+              "so_routeviews": len(ases[("routeviews", fam)] - ases[("ris", fam)])}
+        for fam in ("v4", "v6")
+    }
+    return saida
+
+
 def contagens_por_coletor(coletores, objetivo, arrays):
     for fam in ("v4", "v6"):
         if not arrays[fam]:
@@ -330,6 +364,8 @@ def gerar(coletores, conjuntos_por_objetivo, saida, data, workers=1, exemplo=Fal
             print(f"{objetivo} {fam}: total {totais[fam]} | {len(resultado)} combinações conferidas", flush=True)
     with open(os.path.join(saida, "coletores.json"), "w") as f:
         json.dump(coletores, f, ensure_ascii=False, separators=(",", ":"))
+    if peers is not None:
+        projetos["sessoes"] = resumo_sessoes(coletores, peers)
     with open(os.path.join(saida, "projetos.json"), "w") as f:
         json.dump(projetos, f, separators=(",", ":"))
     if peers is not None:
